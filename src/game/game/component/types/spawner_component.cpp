@@ -1,8 +1,8 @@
 #include "spawner_component.hpp"
 
-#include <components/lifetime_component.hpp>
-#include <components/sprite_component.hpp>
-#include <components/move_component.hpp>
+#include <core/component/types/lifetime_component.hpp>
+#include <core/component/types/move_component.hpp>
+#include <core/component/types/sprite_component.hpp>
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
 #include <core/math/math.hpp>
@@ -22,15 +22,15 @@ namespace liqelligence::game
             auto& entity = storage.add<core::component::entity>();
             entity.get_transform().set_pos(get_transform().get_pos());
 
-            auto& sprite = entity.get_or_add<game::sprite_component>("particle", "sprite_basic");
+            auto& sprite = entity.get_or_add<core::component::sprite_component>("particle", "sprite_basic");
             sprite.set_priority(100u);
             sprite.set_size(sprite.get_size() * vector2d { 8, 8 });
 
-            auto& move = entity.get_or_add<game::move_component>();
+            auto& move = entity.get_or_add<core::component::move_component>();
             move.set_speed({ offsets.at(_offset % offsets.size()) * 5.f, 300.f });
             move.set_acceleration({ -offsets.at(_offset % offsets.size()) / 3.f, -50.f });
 
-            auto& timer = entity.get_or_add<game::lifetime_component>(12.f);
+            auto& timer = entity.get_or_add<core::component::lifetime_component>(12.f);
 
             _offset += 1u;
             if (_offset >= 1000u) {

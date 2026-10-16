@@ -2,7 +2,7 @@
 
 #include <core/component/entity.hpp>
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
     lifetime_component::lifetime_component(float time)
         : _timer(time)

@@ -3,9 +3,9 @@
 #include <core/component/interface/update_component.hpp>
 #include <core/component/component.hpp>
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
-    class lifetime_component : public core::component::component, public core::component::i_update_component
+    class lifetime_component : public component, public i_update_component
     {
     public:
         lifetime_component(float time);

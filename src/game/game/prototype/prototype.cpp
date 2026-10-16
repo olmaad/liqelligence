@@ -1,8 +1,9 @@
 #include "prototype.hpp"
 
 #include <gl/glew.h>
-#include <components/sets.hpp>
+#include <game/component/types.hpp>
 #include <core/application/window.hpp>
+#include <core/component/types/sprite_component.hpp>
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
 #include <core/resource/loading/sprite_resource_loader.hpp>
@@ -33,6 +34,9 @@ namespace
 
         auto& spawner = entity.get_or_add<game::spawner_component>();
         spawner.get_transform().set_pos({ 0.f, -500.f });
+
+        auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
+        sprite.set_priority(1000u);
     }
 
     void update(float dt)

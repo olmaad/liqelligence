@@ -1,4 +1,4 @@
-#include <prototype/prototype.hpp>
+#include <game/prototype/prototype.hpp>
 #include <core/application/window.hpp>
 
 int main()

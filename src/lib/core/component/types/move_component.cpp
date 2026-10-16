@@ -4,12 +4,8 @@
 #include <core/context/context.hpp>
 #include <core/math/math.hpp>
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
-    move_component::move_component()
-    {
-    }
-
     void move_component::update(float dt)
     {
         _speed = _speed + _acceleration * dt;

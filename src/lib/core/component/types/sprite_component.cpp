@@ -7,7 +7,7 @@
 #include <core/draw/drawer.hpp>
 #include <core/context/context.hpp>
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
     sprite_component::sprite_component(const std::string& sprite, const std::string& shader)
     {

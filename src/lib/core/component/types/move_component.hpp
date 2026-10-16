@@ -4,13 +4,11 @@
 #include <core/component/component.hpp>
 #include <core/math/types.hpp>
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
-    class move_component : public core::component::component, public core::component::i_update_component
+    class move_component : public component, public i_update_component
     {
     public:
-        move_component();
-
         void update(float dt) override;
 
         fvector2d get_speed() const;

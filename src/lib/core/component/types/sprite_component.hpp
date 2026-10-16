@@ -11,9 +11,9 @@ namespace liqelligence::core::resource
     class shader;
 }
 
-namespace liqelligence::game
+namespace liqelligence::core::component
 {
-    class sprite_component : public core::component::component, public core::component::i_draw_component
+    class sprite_component : public component, public i_draw_component
     {
     public:
         sprite_component(const std::string& sprite, const std::string& shader);
