@@ -24,7 +24,7 @@ namespace liqelligence::core::draw
     template<std::derived_from<unit> t_unit>
     std::generator<const action&> flush(const std::vector<t_unit>&)
     {
-        return {};
+        static_assert(false, "Please implement flush for this type");
     }
 
 }
