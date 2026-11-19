@@ -27,7 +27,7 @@ set(LIQELLIGENCE_COMMON_FILES
 )
 
 # common settings
-add_compile_definitions(GLM_FORCE_CTOR_INIT)
+add_compile_definitions(GLM_FORCE_CTOR_INIT GLM_ENABLE_EXPERIMENTAL)
 
 # sub-lists
 add_subdirectory(src/lib)
