@@ -33,7 +33,6 @@ namespace
         auto& entity = storage.add<core::component::entity>();
 
         auto& spawner = entity.get_or_add<game::spawner_component>();
-        spawner.get_transform().set_pos({ 0.f, -500.f });
 
         auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
         sprite.set_priority(1000u);
@@ -55,6 +54,10 @@ namespace
         for (const auto& it : storage.get_all<game::drawable_components>()) {
             it.draw();
         }
+
+        //for (const auto& it : storage.get_all<game::debug_components>()) {
+        //    it.debug_draw();
+        //}
 
         core::context::get<core::draw::drawer>().flush({ .pass_type = core::draw::pass::stencil });
     }
