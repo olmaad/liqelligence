@@ -4,6 +4,7 @@
 #include <core/component/storage.hpp>
 #include <core/component/interface_adapter.hpp>
 #include <core/draw/bindable.hpp>
+#include <core/math/types.hpp>
 
 namespace
 {
@@ -55,6 +56,16 @@ namespace liqelligence::test
             REQUIRE(core::draw::bindable_type<bindable>);
 
             REQUIRE(!core::draw::bindable_type<not_bindable>);
+        }
+
+        SECTION("Vector type")
+        {
+            REQUIRE(floating_vector<fvector2d>);
+            REQUIRE(floating_vector<fvector3d>);
+            REQUIRE(floating_vector<fvector4d>);
+
+            REQUIRE(!floating_vector<vector2d>);
+            REQUIRE(!floating_vector<uvector2d>);
         }
     }
 }

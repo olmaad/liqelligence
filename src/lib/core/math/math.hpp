@@ -1,5 +1,57 @@
 #pragma once
 
+#include <core/math/constants.hpp>
 #include <core/math/types.hpp>
+#include <gl/glew.h>
+#include <glm/ext.hpp>
+#include <glm/gtx/rotate_vector.hpp>
+#include <glm/gtx/vector_angle.hpp>
 #include <numbers>
 #include <cmath>
+
+namespace liqelligence::core::math
+{
+    template<typename t_value>
+        requires std::integral<t_value> || std::floating_point<t_value>
+    t_value abs(t_value value)
+    {
+        return glm::abs(value);
+    }
+
+    template<typename t_value>
+        requires std::integral<t_value> || std::floating_point<t_value>
+    t_value clamp(t_value value, t_value min, t_value max)
+    {
+        return glm::clamp(value, min, max);
+    }
+
+    template<std::floating_point t_value>
+    bool equal(t_value first, t_value second)
+    {
+        return glm::equal<t_value>(first, second, glm::epsilon<t_value>());
+    }
+
+    template<floating_vector t_value>
+    bool equal(const t_value& first, const t_value& second)
+    {
+        return glm::equal<t_value>(first, second, glm::epsilon<t_value::value_type>());
+    }
+
+    template<floating_vector t_vector>
+    float angle(const t_vector& first, const t_vector& second)
+    {
+        if (glm::length2(first) <= glm::epsilon<typename t_vector::value_type>() || glm::length2(second) <= glm::epsilon<typename t_vector::value_type>()) {
+            return 0.f;
+        }
+
+        return glm::orientedAngle(glm::normalize(first), glm::normalize(second));
+    }
+
+    template<floating_vector t_vector>
+    float length(const t_vector& vector)
+    {
+        return glm::length(vector);
+    }
+
+    fvector2d rotate(const fvector2d& vector, float angle);
+}

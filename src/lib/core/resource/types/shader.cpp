@@ -65,6 +65,24 @@ namespace liqelligence::core::resource
         }
     }
 
+    void shader::set_uniform(std::string_view name, fvector3d value) const
+    {
+        if (_handle) {
+            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
+                glUniform3f(uniform, value.x, value.y, value.z);
+            }
+        }
+    }
+
+    void shader::set_uniform(std::string_view name, fvector4d value) const
+    {
+        if (_handle) {
+            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
+                glUniform4f(uniform, value.x, value.y, value.z, value.w);
+            }
+        }
+    }
+
     GLuint shader::create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code)
     {
         GLuint handle{};

@@ -26,6 +26,8 @@ namespace liqelligence::core::resource
 
         void set_uniform(std::string_view name, bool value) const;
         void set_uniform(std::string_view name, fvector2d value) const;
+        void set_uniform(std::string_view name, fvector3d value) const;
+        void set_uniform(std::string_view name, fvector4d value) const;
 
     private:
         GLuint create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code);

@@ -7,7 +7,7 @@ namespace liqelligence::core::application
     struct window_settings
     {
         vector2d size;
-        color fill_color;
+        color_vector fill_color;
         bool sync = true;
     };
 }
