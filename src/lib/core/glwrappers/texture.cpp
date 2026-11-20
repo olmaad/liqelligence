@@ -2,17 +2,23 @@
 
 namespace liqelligence::core::gl
 {
-    texture::texture(uvector2d size, std::vector<uint8_t>&& data)
+    texture::texture(uvector2d size)
     {
         glCreateTextures(GL_TEXTURE_2D, 1, &_handle);
         if (_handle) {
             glTextureStorage2D(_handle, 1, GL_RGBA8, size.x, size.y);
-            glTextureSubImage2D(_handle, 0, 0, 0, size.x, size.y, GL_RGBA, GL_UNSIGNED_BYTE, data.data());
-
             glTextureParameteri(_handle, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
             glTextureParameteri(_handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
             glTextureParameteri(_handle, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
             glTextureParameteri(_handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
+    }
+
+    texture::texture(uvector2d size, std::vector<uint8_t>&& data)
+        : texture(size)
+    {
+        if (_handle) {
+            glTextureSubImage2D(_handle, 0, 0, 0, size.x, size.y, GL_RGBA, GL_UNSIGNED_BYTE, data.data());
         }
     }
 

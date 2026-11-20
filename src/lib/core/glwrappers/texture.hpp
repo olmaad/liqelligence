@@ -8,6 +8,7 @@ namespace liqelligence::core::gl
     class texture
     {
     public:
+        texture(uvector2d size);
         texture(uvector2d size, std::vector<uint8_t>&& data);
         ~texture();
 
