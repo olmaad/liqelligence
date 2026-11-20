@@ -1,10 +1,28 @@
 #include "shader.hpp"
 
+#define DEFINE_UNIFORM_SETTER(type, ...) \
+    void shader::set_uniform(std::string_view name, type value) const \
+    { \
+        if (const auto uniform = find_uniform(name); uniform >= 0) { \
+            __VA_ARGS__; \
+        } \
+    }
+
 namespace liqelligence::core::resource
 {
+    DEFINE_UNIFORM_SETTER(int, glUniform1i(uniform, value));
+    DEFINE_UNIFORM_SETTER(bool, glUniform1i(uniform, static_cast<int>(value)));
+    DEFINE_UNIFORM_SETTER(float, glUniform1f(uniform, value));
+    DEFINE_UNIFORM_SETTER(vector2d, glUniform2i(uniform, value.x, value.y));
+    DEFINE_UNIFORM_SETTER(vector3d, glUniform3i(uniform, value.x, value.y, value.z));
+    DEFINE_UNIFORM_SETTER(vector4d, glUniform4i(uniform, value.x, value.y, value.z, value.w));
+    DEFINE_UNIFORM_SETTER(fvector2d, glUniform2f(uniform, value.x, value.y));
+    DEFINE_UNIFORM_SETTER(fvector3d, glUniform3f(uniform, value.x, value.y, value.z));
+    DEFINE_UNIFORM_SETTER(fvector4d, glUniform4f(uniform, value.x, value.y, value.z, value.w));
+
     shader::shader(std::vector<uint8_t>&& fragment_code, std::vector<uint8_t>&& vertex_code)
+        : _handle(create_program(fragment_code, vertex_code))
     {
-        _handle = create_program(fragment_code, vertex_code);
     }
 
     shader::~shader()
@@ -47,42 +65,6 @@ namespace liqelligence::core::resource
         }
     }
 
-    void shader::set_uniform(std::string_view name, bool value) const
-    {
-        if (_handle) {
-            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
-                glUniform1i(uniform, static_cast<int>(value));
-            }
-        }
-    }
-
-    void shader::set_uniform(std::string_view name, fvector2d value) const
-    {
-        if (_handle) {
-            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
-                glUniform2f(uniform, value.x, value.y);
-            }
-        }
-    }
-
-    void shader::set_uniform(std::string_view name, fvector3d value) const
-    {
-        if (_handle) {
-            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
-                glUniform3f(uniform, value.x, value.y, value.z);
-            }
-        }
-    }
-
-    void shader::set_uniform(std::string_view name, fvector4d value) const
-    {
-        if (_handle) {
-            if (const auto uniform = glGetUniformLocation(_handle, name.data()); uniform >= 0) {
-                glUniform4f(uniform, value.x, value.y, value.z, value.w);
-            }
-        }
-    }
-
     GLuint shader::create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code)
     {
         GLuint handle{};
@@ -112,7 +94,7 @@ namespace liqelligence::core::resource
         return handle;
     }
 
-    GLuint shader::compile(type type, const std::vector<uint8_t>& code) const
+    GLuint shader::compile(type type, const std::vector<uint8_t>& code)
     {
         GLuint handle = glCreateShader(static_cast<GLenum>(type));
         if (!handle) {
@@ -133,5 +115,10 @@ namespace liqelligence::core::resource
         }
 
         return handle;
+    }
+
+    GLint shader::find_uniform(std::string_view name) const
+    {
+        return _handle ? glGetUniformLocation(_handle, name.data()) : -1;
     }
 }

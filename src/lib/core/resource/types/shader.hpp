@@ -3,6 +3,8 @@
 #include <gl/glew.h>
 #include <core/math/types.hpp>
 
+#define DECLARE_UNIFORM_SETTER(type) void set_uniform(std::string_view name, type value) const;
+
 namespace liqelligence::core::resource
 {
     class shader
@@ -24,17 +26,25 @@ namespace liqelligence::core::resource
         void bind() const;
         void unbind() const;
 
-        void set_uniform(std::string_view name, bool value) const;
-        void set_uniform(std::string_view name, fvector2d value) const;
-        void set_uniform(std::string_view name, fvector3d value) const;
-        void set_uniform(std::string_view name, fvector4d value) const;
+        DECLARE_UNIFORM_SETTER(int);
+        DECLARE_UNIFORM_SETTER(bool);
+        DECLARE_UNIFORM_SETTER(float);
+        DECLARE_UNIFORM_SETTER(vector2d);
+        DECLARE_UNIFORM_SETTER(vector3d);
+        DECLARE_UNIFORM_SETTER(vector4d);
+        DECLARE_UNIFORM_SETTER(fvector2d);
+        DECLARE_UNIFORM_SETTER(fvector3d);
+        DECLARE_UNIFORM_SETTER(fvector4d);
 
     private:
-        GLuint create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code);
-        GLuint compile(type type, const std::vector<uint8_t>& code) const;
+        static GLuint create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code);
+        static GLuint compile(type type, const std::vector<uint8_t>& code);
+        GLint find_uniform(std::string_view name) const;
 
     private:
         GLuint _handle = 0u;
 
     };
 }
+
+#undef DECLARE_UNIFORM_SETTER
