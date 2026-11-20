@@ -12,6 +12,22 @@ namespace liqelligence::core::gl
         static constexpr GLenum gl_value_type = GL_BYTE;
     };
 
+    template<> struct vertex_buffer_types<int> {
+        using underlying_type = int;
+        static constexpr GLenum gl_value_type = GL_INT;
+    };
+    template<> struct vertex_buffer_types<vector2d> {
+        using underlying_type = int;
+        static constexpr GLenum gl_value_type = GL_INT;
+    };
+    template<> struct vertex_buffer_types<vector3d> {
+        using underlying_type = int;
+        static constexpr GLenum gl_value_type = GL_INT;
+    };
+    template<> struct vertex_buffer_types<vector4d> {
+        using underlying_type = int;
+        static constexpr GLenum gl_value_type = GL_INT;
+    };
     template<> struct vertex_buffer_types<float> {
         using underlying_type = float;
         static constexpr GLenum gl_value_type = GL_FLOAT;
