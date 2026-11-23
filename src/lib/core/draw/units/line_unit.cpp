@@ -51,7 +51,6 @@ namespace liqelligence::core::draw
                 }
 
                 scoped_bind binded_shader(*shader);
-
                 context::get<screen>().fill_uniforms(*binded_shader);
 
                 const auto& unit = units.front();

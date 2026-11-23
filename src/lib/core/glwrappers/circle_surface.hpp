@@ -5,10 +5,10 @@
 
 namespace liqelligence::core::gl
 {
-    class surface2d
+    class circle_surface
     {
     public:
-        surface2d();
+        circle_surface(size_t segments = 32u);
 
         size_t get_vertex_count() const;
 
@@ -16,6 +16,7 @@ namespace liqelligence::core::gl
         void unbind() const;
 
     private:
+        size_t _segments = 0u;
         vertex_array<fvector4d, GL_ARRAY_BUFFER> _array;
 
     };

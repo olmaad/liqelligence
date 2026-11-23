@@ -1,4 +1,4 @@
-#include "surface.hpp"
+#include "rect_surface.hpp"
 
 #include <core/draw/bindable.hpp>
 #include <core/math/types.hpp>
@@ -20,7 +20,7 @@ namespace
 
 namespace liqelligence::core::gl
 {
-    surface2d::surface2d()
+    rect_surface::rect_surface()
         : _array(
             {
                 {.index = 0u, .dimension = 2u, .offset = 0u},
@@ -32,17 +32,17 @@ namespace liqelligence::core::gl
         binded_array->get_buffer().write_data(vertices, GL_STATIC_DRAW);
     }
 
-    size_t surface2d::get_vertex_count() const
+    size_t rect_surface::get_vertex_count() const
     {
         return vertices.size();
     }
 
-    void surface2d::bind() const
+    void rect_surface::bind() const
     {
         _array.bind();
     }
 
-    void surface2d::unbind() const
+    void rect_surface::unbind() const
     {
         _array.unbind();
     }

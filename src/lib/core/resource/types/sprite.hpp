@@ -1,7 +1,6 @@
 #pragma once
 
 #include <core/glwrappers/texture.hpp>
-#include <core/glwrappers/surface.hpp>
 #include <core/math/types.hpp>
 #include <gl/glew.h>
 

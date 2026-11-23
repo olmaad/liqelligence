@@ -3,7 +3,7 @@
 #include <core/resource/types/sprite.hpp>
 #include <core/resource/types/shader.hpp>
 #include <core/glwrappers/vertex_buffer.hpp>
-#include <core/glwrappers/surface.hpp>
+#include <core/glwrappers/rect_surface.hpp>
 #include <core/context/context.hpp>
 #include <core/draw/bindable.hpp>
 #include <core/draw/screen.hpp>
@@ -83,7 +83,7 @@ namespace liqelligence::core::draw
 
                 scoped_bind binded_sprite(unit.get_sprite());
 
-                gl::surface2d surface;
+                gl::rect_surface surface;
                 scoped_bind binded_surface(surface);
 
                 gl::vertex_buffer<sprite_description, GL_ARRAY_BUFFER> descriptions_buffer(

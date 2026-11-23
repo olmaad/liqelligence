@@ -37,6 +37,18 @@ namespace liqelligence::core::math
         return glm::equal<t_value>(first, second, glm::epsilon<t_value::value_type>());
     }
 
+    template<std::floating_point t_value>
+    float cos(t_value value)
+    {
+        return glm::cos(value);
+    }
+
+    template<std::floating_point t_value>
+    float sin(t_value value)
+    {
+        return glm::sin(value);
+    }
+
     template<floating_vector t_vector>
     float angle(const t_vector& first, const t_vector& second)
     {
