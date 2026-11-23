@@ -1,9 +1,13 @@
 #include "framebuffer.hpp"
 
+#include <core/draw/screen.hpp>
+#include <core/context/context.hpp>
+
 namespace liqelligence::core::gl
 {
     framebuffer::framebuffer(uvector2d size)
         : _texture(size)
+        , _size(size)
     {
         if (!_texture) {
             return;
@@ -11,32 +15,81 @@ namespace liqelligence::core::gl
 
         glCreateFramebuffers(1, &_handle);
         if (_handle) {
-            glFramebufferTexture(_handle, GL_COLOR_ATTACHMENT0, _texture.get_handle(), 0);
+            glNamedFramebufferTexture(_handle, GL_COLOR_ATTACHMENT0, _texture.get_handle(), 0);
 
             constexpr std::array<GLenum, 1> output_buffers{ GL_COLOR_ATTACHMENT0 };
             glNamedFramebufferDrawBuffers(_handle, 1, output_buffers.data());
         }
     }
 
+    framebuffer::framebuffer(framebuffer&& other) noexcept
+        : _size(other._size)
+        , _texture(std::move(other._texture))
+    {
+        destroy();
+
+        _handle = std::exchange(other._handle, 0u);
+    }
+
     framebuffer::~framebuffer()
     {
-        if (_handle) {
-            glDeleteFramebuffers(1, &_handle);
-        }
+        destroy();
+    }
+
+    framebuffer& framebuffer::operator=(framebuffer&& other) noexcept
+    {
+        destroy();
+
+        _size = other._size;
+        _handle = std::exchange(other._handle, 0u);
+        _texture = std::move(other._texture);
+
+        return *this;
+    }
+
+    uvector2d framebuffer::get_size() const
+    {
+        return _size;
+    }
+
+    GLuint framebuffer::get_handle() const
+    {
+        return _handle;
+    }
+
+    const texture& framebuffer::get_texture() const
+    {
+        return _texture;
+    }
+
+    void framebuffer::clear()
+    {
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     }
 
     void framebuffer::bind() const
     {
         glBindFramebuffer(GL_FRAMEBUFFER, _handle);
+        glViewport(0, 0, _size.x, _size.y);
     }
 
     void framebuffer::unbind() const
     {
         glBindFramebuffer(GL_FRAMEBUFFER, 0u);
+
+        const auto size = context::get<draw::screen>().get_size();
+        glViewport(0, 0, size.x, size.y);
     }
 
     framebuffer::operator bool() const
     {
         return _handle && _texture;
+    }
+
+    void framebuffer::destroy()
+    {
+        if (_handle) {
+            glDeleteFramebuffers(1, &_handle);
+        }
     }
 }

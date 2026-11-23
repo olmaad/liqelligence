@@ -3,7 +3,7 @@
 #include <core/resource/library/sprite_library.hpp>
 #include <core/resource/library/shader_library.hpp>
 #include <core/resource/types/sprite.hpp>
-#include <core/draw/units/sprite_unit.hpp>
+#include <core/draw/units/texture_unit.hpp>
 #include <core/draw/drawer.hpp>
 #include <core/context/context.hpp>
 
@@ -30,7 +30,7 @@ namespace liqelligence::core::component
         }
 
         const auto& transform = get_transform();
-        core::context::get<core::draw::drawer>().draw(_priority, core::draw::sprite_unit(transform.get_pos(), _size, transform.get_rotation(), *_sprite, *_shader));
+        core::context::get<core::draw::drawer>().draw(_priority + 1u, core::draw::texture_unit(transform.get_pos(), _size, transform.get_rotation(), _sprite->get_texture(), *_shader));
     }
 
     core::draw::priority_t sprite_component::get_priority() const

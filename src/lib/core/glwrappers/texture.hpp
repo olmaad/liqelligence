@@ -10,7 +10,12 @@ namespace liqelligence::core::gl
     public:
         texture(uvector2d size);
         texture(uvector2d size, std::vector<uint8_t>&& data);
+        texture(const texture&) = delete;
+        texture(texture&& other) noexcept;
         ~texture();
+
+        texture& operator=(const texture&) = delete;
+        texture& operator=(texture&& other) noexcept;
 
         GLuint get_handle() const;
 
@@ -18,6 +23,9 @@ namespace liqelligence::core::gl
         void unbind() const;
 
         operator bool() const;
+
+    private:
+        void destroy();
 
     private:
         GLuint _handle = 0u;

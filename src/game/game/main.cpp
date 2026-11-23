@@ -8,7 +8,7 @@ int main()
     core::application::window window(
         prototype::create_delegate(),
         {
-            .size = { 1280, 720 },
+            .size = { 1920, 1080 },
             .fill_color = { 0.f, 0.f, 0.f, 1.f }
         });
 

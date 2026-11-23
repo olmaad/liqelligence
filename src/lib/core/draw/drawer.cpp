@@ -47,9 +47,13 @@ namespace liqelligence::core::draw
         glClear(GL_STENCIL_BUFFER_BIT);
     }
 
-    void drawer::flush(settings settings, gl::framebuffer& into)
+    void drawer::flush(settings settings, gl::framebuffer& into, bool clear)
     {
         scoped_bind binded_buffer(into);
+
+        if (clear) {
+            binded_buffer->clear();
+        }
 
         flush(settings);
     }

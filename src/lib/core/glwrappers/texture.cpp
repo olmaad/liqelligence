@@ -22,11 +22,22 @@ namespace liqelligence::core::gl
         }
     }
 
+    texture::texture(texture&& other) noexcept
+    {
+        *this = std::move(other);
+    }
+
     texture::~texture()
     {
-        if (_handle) {
-            glDeleteTextures(1u, &_handle);
-        }
+        destroy();
+    }
+
+    texture& texture::operator=(texture&& other) noexcept
+    {
+        destroy();
+        _handle = std::exchange(other._handle, 0u);
+
+        return *this;
     }
 
     GLuint texture::get_handle() const
@@ -42,10 +53,18 @@ namespace liqelligence::core::gl
 
     void texture::unbind() const
     {
+        glBindTexture(GL_TEXTURE_2D, 0u);
     }
 
     texture::operator bool() const
     {
         return !!_handle;
+    }
+
+    void texture::destroy()
+    {
+        if (_handle) {
+            glDeleteTextures(1u, &_handle);
+        }
     }
 }

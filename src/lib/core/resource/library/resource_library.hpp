@@ -21,7 +21,7 @@ namespace liqelligence::core::resource
 
         void add(const std::string& name, std::shared_ptr<t_resource> resource)
         {
-            _library.emplace(name, resource);
+            _library.emplace(name, std::move(resource));
         }
 
         void remove(const std::string& name)

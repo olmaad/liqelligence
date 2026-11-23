@@ -25,7 +25,7 @@ namespace liqelligence::core::draw
         }
 
         void flush(settings settings);
-        void flush(settings settings, gl::framebuffer& into);
+        void flush(settings settings, gl::framebuffer& into, bool clear = false);
 
     private:
         void setup_pass(pass type);

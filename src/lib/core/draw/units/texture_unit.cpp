@@ -1,4 +1,4 @@
-#include "sprite_unit.hpp"
+#include "texture_unit.hpp"
 
 #include <core/resource/types/sprite.hpp>
 #include <core/resource/types/shader.hpp>
@@ -27,47 +27,47 @@ template<> struct liqelligence::core::gl::vertex_buffer_types<sprite_description
 
 namespace liqelligence::core::draw
 {
-    sprite_unit::sprite_unit(fvector2d pos, vector2d size, float rotation, const resource::sprite& sprite, const resource::shader& shader)
+    texture_unit::texture_unit(fvector2d pos, vector2d size, float rotation, const gl::texture& texture, const resource::shader& shader)
         : _pos(pos)
         , _size(size)
         , _rotation(rotation)
-        , _sprite(sprite)
+        , _texture(texture)
         , _shader(shader)
     {
     }
 
-    fvector2d sprite_unit::get_pos() const
+    fvector2d texture_unit::get_pos() const
     {
         return _pos;
     }
 
-    vector2d sprite_unit::get_size() const
+    vector2d texture_unit::get_size() const
     {
         return _size;
     }
 
-    float sprite_unit::get_rotation() const
+    float texture_unit::get_rotation() const
     {
         return _rotation;
     }
 
-    const resource::sprite& sprite_unit::get_sprite() const
+    const gl::texture& texture_unit::get_texture() const
     {
-        return _sprite;
+        return _texture;
     }
 
-    const resource::shader& sprite_unit::get_shader() const
+    const resource::shader& texture_unit::get_shader() const
     {
         return _shader;
     }
 
-    sprite_unit::hash_t sprite_unit::get_hash() const
+    texture_unit::hash_t texture_unit::get_hash() const
     {
-        auto result = (static_cast<hash_t>(_sprite.get_texture().get_handle()) << sizeof(hash_t) * 4u) | _shader.get_handle();
+        auto result = (static_cast<hash_t>(_texture.get_handle()) << sizeof(hash_t) * 4u) | _shader.get_handle();
         return result;
     }
 
-    std::generator<const action&> flush(const std::vector<sprite_unit>& units)
+    std::generator<const action&> flush(const std::vector<texture_unit>& units)
     {
         if (units.empty()) {
             co_return;
@@ -81,7 +81,7 @@ namespace liqelligence::core::draw
                 binded_shader->set_uniform("u_discard", settings.pass_type == pass::stencil);
                 context::get<screen>().fill_uniforms(*binded_shader);
 
-                scoped_bind binded_sprite(unit.get_sprite());
+                scoped_bind binded_texture(unit.get_texture());
 
                 gl::rect_surface surface;
                 scoped_bind binded_surface(surface);
