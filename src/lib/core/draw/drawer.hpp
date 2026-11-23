@@ -2,7 +2,6 @@
 
 #include <core/context/item.hpp>
 #include <core/draw/settings.hpp>
-#include <core/draw/bindable.hpp>
 #include <core/draw/types.hpp>
 #include <core/draw/layer.hpp>
 
