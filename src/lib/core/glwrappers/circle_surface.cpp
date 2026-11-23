@@ -18,8 +18,9 @@ namespace liqelligence::core::gl
         std::vector<fvector4d> vertices;
         vertices.reserve(segments + 2u);
         vertices.emplace_back(fvector4d{ 0.f, 0.f, 0.f, 0.f });
+        vertices.emplace_back(fvector4d{ 1.f, 0.f, 1.f, 0.f });
 
-        for (size_t it = 0u; it <= segments; ++it) {
+        for (size_t it = 1u; it <= segments; ++it) {
             const auto angle = math::fpi * 2.0f * it / segments;
             const auto x = math::cos(angle);
             const auto y = math::sin(angle);
