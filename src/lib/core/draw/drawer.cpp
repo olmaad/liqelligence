@@ -4,6 +4,7 @@
 #include <core/resource/types/sprite.hpp>
 #include <core/resource/types/shader.hpp>
 #include <core/draw/unit.hpp>
+#include <core/glwrappers/framebuffer.hpp>
 
 namespace liqelligence::core::draw
 {
@@ -43,6 +44,13 @@ namespace liqelligence::core::draw
         _layers.clear();
 
         glClear(GL_STENCIL_BUFFER_BIT);
+    }
+
+    void drawer::flush(settings settings, gl::framebuffer& into)
+    {
+        scoped_bind binded_buffer(into);
+
+        flush(settings);
     }
 
     void drawer::setup_pass(pass type)
