@@ -33,7 +33,7 @@ namespace liqelligence::game
             move.set_speed(initial_speed);
             move.set_acceleration(initial_speed / 10.f);
 
-            auto& target = entity.get_or_add<target_component>(fvector2d{ 0.f, -700.f }, 0.f, glm::pi<float>() / 10.f, [](core::component::entity* entity) { entity->destroy(); });
+            auto& target = entity.get_or_add<target_component>(fvector2d{ 0.f, 500.f }, 0.f, glm::pi<float>() / 10.f, [](core::component::entity* entity) { entity->destroy(); });
 
             _offset += 1u;
             if (_offset >= 1000u) {

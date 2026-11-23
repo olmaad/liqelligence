@@ -31,15 +31,39 @@ namespace
 
         auto& storage = core::context::get<core::component::storage>();
 
-        auto& entity = storage.add<core::component::entity>();
+        {
+            auto& entity = storage.add<core::component::entity>();
+            entity.get_transform().set_pos({ 0.f, -500.f });
 
-        auto& spawner = entity.get_or_add<game::spawner_component>();
+            auto& spawner = entity.get_or_add<game::spawner_component>();
 
-        auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
-        sprite.set_priority(1000u);
+            auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
+            sprite.set_priority(1000u);
 
-        auto& move = entity.get_or_add<core::component::move_component>();
-        move.set_angle_speed(core::math::fpi / 2.f);
+            auto& move = entity.get_or_add<core::component::move_component>();
+            move.set_angle_speed(core::math::fpi / 2.f);
+        }
+
+        {
+            auto& entity = storage.add<core::component::entity>();
+            entity.get_transform().set_pos({ 0.f, 500.f });
+
+            auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
+            sprite.set_priority(1000u);
+
+            auto& move = entity.get_or_add<core::component::move_component>();
+            move.set_angle_speed(core::math::fpi / -2.f);
+        }
+
+        {
+            auto& entity = storage.add<core::component::entity>();
+
+            auto& sprite = entity.get_or_add<core::component::sprite_component>("fan", "sprite_basic");
+            sprite.set_priority(1000u);
+
+            auto& move = entity.get_or_add<core::component::move_component>();
+            move.set_angle_speed(core::math::fpi);
+        }
     }
 
     void update(float dt)
