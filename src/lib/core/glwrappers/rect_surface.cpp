@@ -37,6 +37,11 @@ namespace liqelligence::core::gl
         return vertices.size();
     }
 
+    GLenum rect_surface::get_draw_mode() const
+    {
+        return GL_TRIANGLES;
+    }
+
     void rect_surface::bind() const
     {
         _array.bind();

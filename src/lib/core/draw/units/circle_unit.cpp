@@ -99,7 +99,7 @@ namespace liqelligence::core::draw
 
                 binded_descriptions_buffer->write_data(descriptions, GL_STREAM_DRAW);
 
-                glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, binded_surface->get_vertex_count(), units.size());
+                glDrawArraysInstanced(binded_surface->get_draw_mode(), 0, binded_surface->get_vertex_count(), units.size());
             });
     }
 }

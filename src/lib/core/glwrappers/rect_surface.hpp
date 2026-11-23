@@ -11,6 +11,7 @@ namespace liqelligence::core::gl
         rect_surface();
 
         size_t get_vertex_count() const;
+        GLenum get_draw_mode() const;
 
         void bind() const;
         void unbind() const;

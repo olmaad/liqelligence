@@ -35,6 +35,11 @@ namespace liqelligence::core::gl
         return _segments + 2u;
     }
 
+    GLenum circle_surface::get_draw_mode() const
+    {
+        return GL_TRIANGLE_FAN;
+    }
+
     void circle_surface::bind() const
     {
         _array.bind();
