@@ -19,9 +19,18 @@ namespace liqelligence::core::component
         fvector2d get_acceleration() const;
         void set_acceleration(fvector2d value);
 
+        float get_angle_speed() const;
+        void set_angle_speed(float value);
+
+        float get_angle_acceleration() const;
+        void set_angle_acceleration(float value);
+
     private:
         fvector2d _speed;
         fvector2d _acceleration;
+
+        float _angle_speed = 0.f;
+        float _angle_acceleration = 0.f;
 
     };
 }

@@ -11,9 +11,11 @@ namespace liqelligence::core::component
     void move_component::update(float dt)
     {
         _speed = _speed + _acceleration * dt;
+        _angle_speed = _angle_speed + _angle_acceleration * dt;
 
         auto transform = get_transform();
         transform.set_pos(transform.get_pos() + _speed * dt);
+        transform.set_rotation(transform.get_rotation() + _angle_speed * dt);
     }
 
     void move_component::debug_draw() const
@@ -43,5 +45,25 @@ namespace liqelligence::core::component
     void move_component::set_acceleration(fvector2d value)
     {
         _acceleration = value;
+    }
+
+    float move_component::get_angle_speed() const
+    {
+        return _angle_speed;
+    }
+
+    void move_component::set_angle_speed(float value)
+    {
+        _angle_speed = value;
+    }
+
+    float move_component::get_angle_acceleration() const
+    {
+        return _angle_acceleration;
+    }
+
+    void move_component::set_angle_acceleration(float value)
+    {
+        _angle_acceleration = value;
     }
 }

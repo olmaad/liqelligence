@@ -13,6 +13,7 @@
 #include <core/draw/screen.hpp>
 #include <core/draw/drawer.hpp>
 #include <core/context/context.hpp>
+#include <core/math/math.hpp>
 
 namespace
 {
@@ -36,6 +37,9 @@ namespace
 
         auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
         sprite.set_priority(1000u);
+
+        auto& move = entity.get_or_add<core::component::move_component>();
+        move.set_angle_speed(core::math::fpi / 2.f);
     }
 
     void update(float dt)
