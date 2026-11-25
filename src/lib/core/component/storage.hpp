@@ -30,7 +30,7 @@ namespace liqelligence::core::component
         }
 
         template<component_type t_component>
-        t_component* find(component_ref ref) const
+        t_component* find(const component_ref& ref) const
         {
             if (!ref) {
                 return {};

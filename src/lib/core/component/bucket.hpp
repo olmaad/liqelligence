@@ -46,7 +46,7 @@ namespace liqelligence::core::component
             return added;
         }
 
-        t_component* find(component_ref ref)
+        t_component* find(const component_ref& ref)
         {
             if (!ref || ref.get_type() != get_type_of<t_component>() || ref.get_id() >= _components_index.size()) {
                 return {};

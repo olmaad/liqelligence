@@ -41,17 +41,17 @@ namespace liqelligence::game
 
         _rotation_speed += _rotation_acceleration * dt;
 
-        const auto old_speed = move->get_speed();
+        const auto old_speed = move->speed.get();
 
         const auto angle = core::math::angle(old_speed, direction);
         const auto max_angle = core::math::abs(_rotation_speed * dt);
         const auto clamp_angle = core::math::clamp(angle, -max_angle, max_angle);
 
         const auto new_speed = core::math::rotate(old_speed, clamp_angle);
-        const auto new_acceleration = core::math::rotate(move->get_acceleration(), clamp_angle);
+        const auto new_acceleration = core::math::rotate(move->acceleration.get(), clamp_angle);
 
-        move->set_speed(new_speed);
-        move->set_acceleration(new_acceleration);
+        move->speed = new_speed;
+        move->acceleration = new_acceleration;
     }
 
     void target_component::debug_draw() const

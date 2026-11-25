@@ -15,7 +15,6 @@ namespace liqelligence::core::draw
         _size = value;
 
         glViewport(0, 0, _size.x, _size.y);
-
         on_size_changed(_size);
     }
 

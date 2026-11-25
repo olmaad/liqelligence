@@ -30,8 +30,8 @@ namespace liqelligence::game
 
             auto& move = entity.get_or_add<core::component::move_component>();
             const auto initial_speed = fvector2d{ offsets.at(_offset % offsets.size()) * 5.f, 300.f };
-            move.set_speed(initial_speed);
-            move.set_acceleration(initial_speed / 10.f);
+            move.speed = initial_speed;
+            move.acceleration = initial_speed / 10.f;
 
             auto& target = entity.get_or_add<target_component>(fvector2d{ 0.f, 500.f }, 0.f, glm::pi<float>() / 10.f, [](core::component::entity* entity) { entity->destroy(); });
 

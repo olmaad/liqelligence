@@ -47,7 +47,7 @@ namespace
             sprite.set_priority(1000u);
 
             auto& move = entity.get_or_add<core::component::move_component>();
-            move.set_angle_speed(core::math::fpi / 2.f);
+            move.angle_speed = core::math::fpi / 2.f;
         }
 
         {
@@ -58,7 +58,7 @@ namespace
             sprite.set_priority(1000u);
 
             auto& move = entity.get_or_add<core::component::move_component>();
-            move.set_angle_speed(core::math::fpi / -2.f);
+            move.angle_speed = core::math::fpi / -2.f;
         }
 
         {
@@ -68,7 +68,7 @@ namespace
             sprite.set_priority(1000u);
 
             auto& move = entity.get_or_add<core::component::move_component>();
-            move.set_angle_speed(core::math::fpi);
+            move.angle_speed = core::math::fpi;
         }
     }
 

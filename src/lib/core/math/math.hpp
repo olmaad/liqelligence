@@ -28,13 +28,13 @@ namespace liqelligence::core::math
     template<std::floating_point t_value>
     bool equal(t_value first, t_value second)
     {
-        return glm::equal<t_value>(first, second, glm::epsilon<t_value>());
+        return glm::equal(first, second, glm::epsilon<t_value>());
     }
 
     template<floating_vector t_value>
     bool equal(const t_value& first, const t_value& second)
     {
-        return glm::equal<t_value>(first, second, glm::epsilon<t_value::value_type>());
+        return glm::all(glm::equal(first, second, glm::epsilon<typename t_value::value_type>()));
     }
 
     template<std::floating_point t_value>
