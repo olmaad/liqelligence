@@ -16,6 +16,7 @@ find_package(GLEW CONFIG REQUIRED)
 find_package(lodepng CONFIG REQUIRED)
 find_package(reflectcpp CONFIG REQUIRED)
 find_package(Catch2 3 CONFIG REQUIRED)
+find_package(Boost REQUIRED COMPONENTS signals2)
 
 # common files
 set(LIQELLIGENCE_PRECOMPILE_HEADERS
