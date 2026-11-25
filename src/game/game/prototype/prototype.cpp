@@ -33,8 +33,7 @@ namespace
             window.set_icon(vector2d{ data.size }, data.data);
         }
 
-        auto& framebuffers = core::context::get<core::resource::library>().get<core::resource::framebuffer_library>();
-        framebuffers.add("debug", std::make_shared<core::gl::framebuffer>(core::context::get<core::draw::screen>().get_size()));
+        core::context::get<core::resource::library>().get<core::resource::framebuffer_library>().add_fullscreen("debug");
 
         auto& storage = core::context::get<core::component::storage>();
 
@@ -122,17 +121,6 @@ namespace
     {
         auto& screen = core::context::get<core::draw::screen>();
         screen.set_size(size);
-
-        constexpr std::array<std::string_view, 1> fullscreen_buffers{
-            "debug"
-        };
-
-        auto& framebuffers = core::context::get<core::resource::library>().get<core::resource::framebuffer_library>();
-        for (const auto it : fullscreen_buffers) {
-            if (auto buffer = framebuffers.find(std::string(it))) {
-                *buffer = core::gl::framebuffer(size);
-            }
-        }
     }
 }
 

@@ -21,12 +21,22 @@ namespace liqelligence::core::resource
 
         void add(const std::string& name, std::shared_ptr<t_resource> resource)
         {
+            if (has(name)) {
+                return;
+            }
+
             _library.emplace(name, std::move(resource));
+            process_added(name);
         }
 
         void remove(const std::string& name)
         {
+            if (!has(name)) {
+                return;
+            }
+
             _library.erase(name);
+            process_removed(name);
         }
 
         std::shared_ptr<t_resource> find(const std::string& name) const
@@ -37,6 +47,10 @@ namespace liqelligence::core::resource
 
             return {};
         }
+
+    protected:
+        virtual void process_added(const std::string& name) {}
+        virtual void process_removed(const std::string& name) {}
 
     protected:
         std::unordered_map<std::string, std::shared_ptr<t_resource>> _library;
