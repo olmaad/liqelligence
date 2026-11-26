@@ -4,6 +4,8 @@
 #include <core/draw/units/circle_unit.hpp>
 #include <core/draw/units/line_unit.hpp>
 #include <core/draw/drawer.hpp>
+#include <core/resource/library/shader_library.hpp>
+#include <core/resource/library/library.hpp>
 #include <core/component/entity.hpp>
 #include <core/context/context.hpp>
 #include <core/math/math.hpp>
@@ -65,7 +67,10 @@ namespace liqelligence::game
         const auto pos = get_transform().get_pos();
         const auto direction = target_pos.get() - pos;
         drawer.draw(0u, core::draw::line_unit(pos, pos + direction, { 0.1f, 0.1f, 0.1f, 1.f }));
-        drawer.draw(0u, core::draw::circle_unit(target_pos.get(), 10.f, 0.f, { 0.5f, 0.f, 0.f, 1.f }));
+
+        if (const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("circle_basic")) {
+            drawer.draw(0u, core::draw::circle_unit(target_pos.get(), 10.f, 0.f, { 0.5f, 0.f, 0.f, 1.f }, *shader));
+        }
     }
 
     void target_component::on_finish()

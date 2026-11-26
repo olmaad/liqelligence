@@ -27,11 +27,12 @@ template<> struct liqelligence::core::gl::vertex_buffer_types<circle_description
 
 namespace liqelligence::core::draw
 {
-    circle_unit::circle_unit(fvector2d center, float radius, float rotation, color_vector color)
+    circle_unit::circle_unit(fvector2d center, float radius, float rotation, color_vector color, const resource::shader& shader)
         : _center(center)
         , _radius(radius)
         , _rotation(rotation)
         , _color(color)
+        , _shader(shader)
     {
     }
 
@@ -55,6 +56,11 @@ namespace liqelligence::core::draw
         return _color;
     }
 
+    const resource::shader& circle_unit::get_shader() const
+    {
+        return _shader;
+    }
+
     circle_unit::hash_t circle_unit::get_hash() const
     {
         return std::hash<color_vector>{}(_color);
@@ -68,15 +74,10 @@ namespace liqelligence::core::draw
 
         co_yield lambda_action([&units](settings settings)
             {
-                const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("circle_basic");
-                if (!shader) {
-                    return;
-                }
-
-                scoped_bind binded_shader(*shader);
-                context::get<screen>().fill_uniforms(*binded_shader);
-
                 const auto& unit = units.front();
+
+                scoped_bind binded_shader(unit.get_shader());
+                context::get<screen>().fill_uniforms(*binded_shader);
                 binded_shader->set_uniform("u_color", unit.get_color());
 
                 gl::circle_surface surface;

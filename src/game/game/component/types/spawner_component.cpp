@@ -4,6 +4,8 @@
 #include <core/component/types/lifetime_component.hpp>
 #include <core/component/types/physics_component.hpp>
 #include <core/component/types/sprite_component.hpp>
+#include <core/component/types/collision_component.hpp>
+#include <core/physics/collision/circle_shape.hpp>
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
 #include <core/math/math.hpp>
@@ -32,6 +34,11 @@ namespace liqelligence::game
             const auto initial_speed = core::math::rotate(fvector2d{ 300.f, 0.f }, _angle);
             physics.speed = initial_speed;
             physics.mass = 10.f;
+
+            auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
+                {
+                    core::physics::collision::circle_shape(2.f * sprite.get_size().x)
+                });
 
             auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); });
             target.target_pos = fvector2d{ 500.f, 0.f };
