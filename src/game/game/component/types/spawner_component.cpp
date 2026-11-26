@@ -33,7 +33,7 @@ namespace liqelligence::game
             physics.speed = initial_speed;
             physics.mass = 10.f;
 
-            auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); }/*, fvector2d{ 500.f, 0.f }, 32.f, 100.f, 400.f, 300.f*/);
+            auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); });
             target.target_pos = fvector2d{ 500.f, 0.f };
             target.target_size = 32.f;
             target.gravity_force = 100.f;

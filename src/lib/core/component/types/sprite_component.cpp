@@ -30,7 +30,7 @@ namespace liqelligence::core::component
         }
 
         const auto& transform = get_transform();
-        core::context::get<core::draw::drawer>().draw(_priority + 1u, core::draw::texture_unit(transform.get_pos(), _size, transform.get_rotation(), _sprite->get_texture(), *_shader));
+        core::context::get<core::draw::drawer>().draw(_priority + 1u, core::draw::texture_unit(transform.get_pos(), _size, { false, true }, transform.get_rotation(), _sprite->get_texture(), *_shader));
     }
 
     core::draw::priority_t sprite_component::get_priority() const

@@ -110,7 +110,7 @@ namespace
                 const auto size = fvector2d(screen_size) * 0.4f;
                 const auto pos = fvector2d(screen_size) * -0.5f + size * 0.5f + fvector2d{ 50.f, 50.f };
 
-                drawer.draw(0u, core::draw::texture_unit(pos, size, 0.f, debug_buffer->get_texture(), *shader));
+                drawer.draw(0u, core::draw::texture_unit(pos, size, {}, 0.f, debug_buffer->get_texture(), *shader));
             }
         }
 

@@ -9,6 +9,7 @@ namespace liqelligence::core::application
 
     window::window(window_delegate delegate, window_settings settings)
         : _delegate(std::move(delegate))
+        , _settings(settings)
     {
         if (_instance) {
             return;
@@ -20,19 +21,19 @@ namespace liqelligence::core::application
             return;
         }
 
-        _handle = glfwCreateWindow(settings.size.x, settings.size.y, "Liqelligence", NULL, NULL);
+        _handle = glfwCreateWindow(_settings.size.x, _settings.size.y, "Liqelligence", NULL, NULL);
         if (!_handle) {
             return;
         }
 
         glfwMakeContextCurrent(_handle);
-        glfwSwapInterval(settings.sync ? 1 : 0);
+        glfwSwapInterval(_settings.sync ? 1 : 0);
 
         glfwSetWindowSizeCallback(_handle, &size_changed_callback);
 
         glewInit();
 
-        const auto& fill = settings.fill_color;
+        const auto& fill = _settings.fill_color;
         glClearColor(fill.r, fill.g, fill.b, fill.a);
 
         if (_delegate.onCreate) {
@@ -115,6 +116,8 @@ namespace liqelligence::core::application
             return;
         }
 
+        const auto& fill = _settings.fill_color;
+        glClearColor(fill.r, fill.g, fill.b, fill.a);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
         if (_delegate.onDraw) {

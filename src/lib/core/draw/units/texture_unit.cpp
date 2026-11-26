@@ -27,9 +27,10 @@ template<> struct liqelligence::core::gl::vertex_buffer_types<sprite_description
 
 namespace liqelligence::core::draw
 {
-    texture_unit::texture_unit(fvector2d pos, vector2d size, float rotation, const gl::texture& texture, const resource::shader& shader)
+    texture_unit::texture_unit(fvector2d pos, vector2d size, bvector2d flip, float rotation, const gl::texture& texture, const resource::shader& shader)
         : _pos(pos)
         , _size(size)
+        , _flip(flip)
         , _rotation(rotation)
         , _texture(texture)
         , _shader(shader)
@@ -39,6 +40,11 @@ namespace liqelligence::core::draw
     fvector2d texture_unit::get_pos() const
     {
         return _pos;
+    }
+
+    bvector2d texture_unit::get_flip() const
+    {
+        return _flip;
     }
 
     vector2d texture_unit::get_size() const
@@ -83,7 +89,7 @@ namespace liqelligence::core::draw
 
                 scoped_bind binded_texture(unit.get_texture());
 
-                gl::rect_surface surface;
+                gl::rect_surface surface(unit.get_flip());
                 scoped_bind binded_surface(surface);
 
                 gl::vertex_buffer<sprite_description, GL_ARRAY_BUFFER> descriptions_buffer(

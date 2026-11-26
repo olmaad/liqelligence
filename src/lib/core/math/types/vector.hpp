@@ -4,16 +4,20 @@
 
 namespace liqelligence
 {
+    using bvector2d = glm::bvec2;
+    using bvector3d = glm::bvec3;
+    using bvector4d = glm::bvec4;
+
     using vector2d = glm::ivec2;
-    using uvector2d = glm::uvec2;
-    using fvector2d = glm::fvec2;
-
     using vector3d = glm::ivec3;
-    using uvector3d = glm::uvec3;
-    using fvector3d = glm::fvec3;
-
     using vector4d = glm::ivec4;
+
+    using uvector2d = glm::uvec2;
+    using uvector3d = glm::uvec3;
     using uvector4d = glm::uvec4;
+
+    using fvector2d = glm::fvec2;
+    using fvector3d = glm::fvec3;
     using fvector4d = glm::fvec4;
 
     using color_vector = glm::fvec4;

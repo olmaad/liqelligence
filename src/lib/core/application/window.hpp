@@ -38,6 +38,7 @@ namespace liqelligence::core::application
         static window* _instance;
 
         window_delegate _delegate;
+        window_settings _settings;
         GLFWwindow* _handle = nullptr;
         std::chrono::system_clock::time_point _last_update;
     };
