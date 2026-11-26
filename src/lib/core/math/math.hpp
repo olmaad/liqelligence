@@ -31,10 +31,32 @@ namespace liqelligence::core::math
         return glm::equal(first, second, glm::epsilon<t_value>());
     }
 
-    template<floating_vector t_value>
-    bool equal(const t_value& first, const t_value& second)
+    template<floating_vector t_vector>
+    bool equal(const t_vector& first, const t_vector& second)
     {
-        return glm::all(glm::equal(first, second, glm::epsilon<typename t_value::value_type>()));
+        return glm::all(glm::equal(first, second, glm::epsilon<typename t_vector::value_type>()));
+    }
+
+    template<floating_vector t_vector>
+    t_vector normalize(t_vector value)
+    {
+        if (glm::length2(value) <= glm::epsilon<typename t_vector::value_type>()) {
+            return value;
+        }
+
+        return glm::normalize(value);
+    }
+
+    template<std::floating_point t_value>
+    t_value sqrt(t_value value)
+    {
+        return glm::sqrt(value);
+    }
+
+    template<floating_vector t_vector>
+    t_vector sqrt(t_vector value)
+    {
+        return glm::sqrt(value);
     }
 
     template<std::floating_point t_value>

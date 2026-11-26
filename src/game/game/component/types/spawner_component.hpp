@@ -12,7 +12,7 @@ namespace liqelligence::game
 
     private:
         float _timer = 0.f;
-        size_t _offset = 0u;
+        float _angle = 0.f;
 
     };
 }

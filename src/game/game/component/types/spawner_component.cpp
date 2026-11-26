@@ -2,7 +2,7 @@
 
 #include <game/component/types/target_component.hpp>
 #include <core/component/types/lifetime_component.hpp>
-#include <core/component/types/move_component.hpp>
+#include <core/component/types/physics_component.hpp>
 #include <core/component/types/sprite_component.hpp>
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
@@ -13,12 +13,12 @@ namespace liqelligence::game
     void spawner_component::update(float dt)
     {
         constexpr float spawn_every = 0.05f;
-        constexpr std::array<float, 5u> offsets{ -30.f, -15.f, 0.f, 15.f, 30.f };
 
         _timer += dt;
 
         while (_timer > spawn_every) {
             _timer -= spawn_every;
+            _angle += 0.35f;
 
             auto& storage = core::context::get<core::component::storage>();
             auto& entity = storage.add<core::component::entity>();
@@ -28,17 +28,17 @@ namespace liqelligence::game
             sprite.set_priority(100u);
             sprite.set_size(sprite.get_size() * vector2d { 8, 8 });
 
-            auto& move = entity.get_or_add<core::component::move_component>();
-            const auto initial_speed = fvector2d{ offsets.at(_offset % offsets.size()) * 5.f, 300.f };
-            move.speed = initial_speed;
-            move.acceleration = initial_speed / 10.f;
+            auto& physics = entity.get_or_add<core::component::physics_component>();
+            const auto initial_speed = core::math::rotate(fvector2d{ 300.f, 0.f }, _angle);
+            physics.speed = initial_speed;
+            physics.mass = 10.f;
 
-            auto& target = entity.get_or_add<target_component>(fvector2d{ 0.f, 500.f }, 0.f, glm::pi<float>() / 10.f, [](core::component::entity* entity) { entity->destroy(); });
-
-            _offset += 1u;
-            if (_offset >= 1000u) {
-                _offset = 0u;
-            }
+            auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); }/*, fvector2d{ 500.f, 0.f }, 32.f, 100.f, 400.f, 300.f*/);
+            target.target_pos = fvector2d{ 500.f, 0.f };
+            target.target_size = 32.f;
+            target.gravity_force = 100.f;
+            target.gravity_speed_limit = 500.f;
+            target.correction_force = 300.f;
         }
     }
 }

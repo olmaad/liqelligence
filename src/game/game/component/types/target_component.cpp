@@ -1,6 +1,7 @@
 #include "target_component.hpp"
 
-#include <core/component/types/move_component.hpp>
+#include <core/component/types/physics_component.hpp>
+#include <core/draw/units/circle_unit.hpp>
 #include <core/draw/units/line_unit.hpp>
 #include <core/draw/drawer.hpp>
 #include <core/component/entity.hpp>
@@ -9,11 +10,8 @@
 
 namespace liqelligence::game
 {
-    target_component::target_component(fvector2d target, float rotation_speed, float rotation_acceleration, std::function<void(core::component::entity*)> on_finish)
-        : _target(target)
-        , _rotation_speed(rotation_speed)
-        , _rotation_acceleration(rotation_acceleration)
-        , _on_finish(std::move(on_finish))
+    target_component::target_component(std::function<void(core::component::entity*)> on_finish)
+        : _on_finish(std::move(on_finish))
     {
     }
 
@@ -28,30 +26,36 @@ namespace liqelligence::game
             return;
         }
 
-        auto* move = entity->find<core::component::move_component>();
-        if (!move) {
+        auto* physics = entity->find<core::component::physics_component>();
+        if (!physics) {
             return;
         }
 
-        const auto direction = _target - get_transform().get_pos();
-        if (glm::length(direction) < 32.f) {
+        const auto direction = target_pos.get() - get_transform().get_pos();
+        if (glm::length(direction) < target_size.get()) {
             on_finish();
             return;
         }
 
-        _rotation_speed += _rotation_acceleration * dt;
+        const auto speed = physics->speed.get();
+        const auto speed_length = glm::length(speed);
 
-        const auto old_speed = move->speed.get();
+        if (speed_length > core::math::fmeaningful_epsilon) {
+            const auto angle = core::math::angle(speed, direction);
 
-        const auto angle = core::math::angle(old_speed, direction);
-        const auto max_angle = core::math::abs(_rotation_speed * dt);
-        const auto clamp_angle = core::math::clamp(angle, -max_angle, max_angle);
+            const auto angle_sign = glm::sign(angle);
+            const auto angle_min = (-core::math::fpi + angle_sign * 3.f * core::math::fpi) / 4.f;
+            const auto angle_max = (core::math::fpi + angle_sign * 3.f * core::math::fpi) / 4.f;
+            const auto angle_clamped = core::math::clamp(angle, angle_min, angle_max);
 
-        const auto new_speed = core::math::rotate(old_speed, clamp_angle);
-        const auto new_acceleration = core::math::rotate(move->acceleration.get(), clamp_angle);
+            const auto force = core::math::rotate(glm::normalize(speed), angle_clamped) * core::math::abs(core::math::sin(core::math::clamp(angle, -core::math::fpi / 2.f, core::math::fpi / 2.f)));
+            physics->force = force * physics->mass.get() * correction_force.get();
+        }
 
-        move->speed = new_speed;
-        move->acceleration = new_acceleration;
+        if (speed_length < gravity_speed_limit.get()) {
+            const auto gravity = glm::normalize(direction) * physics->mass.get() * gravity_force.get();
+            physics->force = physics->force.get() + gravity;
+        }
     }
 
     void target_component::debug_draw() const
@@ -59,8 +63,9 @@ namespace liqelligence::game
         auto& drawer = core::context::get<core::draw::drawer>();
 
         const auto pos = get_transform().get_pos();
-        const auto direction = _target - pos;
-        drawer.draw(0u, core::draw::line_unit(pos, pos + direction, { 1.f, 1.f, 0.f, 1.f }));
+        const auto direction = target_pos.get() - pos;
+        drawer.draw(0u, core::draw::line_unit(pos, pos + direction, { 0.1f, 0.1f, 0.1f, 1.f }));
+        drawer.draw(0u, core::draw::circle_unit(target_pos.get(), 10.f, 0.f, { 0.5f, 0.f, 0.f, 1.f }));
     }
 
     void target_component::on_finish()

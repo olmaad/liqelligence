@@ -8,17 +8,25 @@
 
 namespace liqelligence::core::component
 {
-    class move_component : public component, public property_holder<move_component>, public i_update_component, public i_debug_component
+    class physics_component : public component, public property_holder<physics_component>, public i_update_component, public i_debug_component
     {
     public:
+        PROPERTY(float, mass);
+        PROPERTY(float, friction);
+
+        PROPERTY(fvector2d, force);
         PROPERTY(fvector2d, speed);
-        PROPERTY(fvector2d, acceleration);
+
         PROPERTY(float, angle_speed);
-        PROPERTY(float, angle_acceleration)
+        PROPERTY(float, angle_acceleration);
 
     public:
+        physics_component();
+
         void update(float dt) override;
         void debug_draw() const override;
+
+    private:
 
     };
 }

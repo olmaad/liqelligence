@@ -39,25 +39,25 @@ namespace
 
         {
             auto& entity = storage.add<core::component::entity>();
-            entity.get_transform().set_pos({ 0.f, -500.f });
+            entity.get_transform().set_pos({ -500.f, 0.f });
 
             auto& spawner = entity.get_or_add<game::spawner_component>();
 
             auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
             sprite.set_priority(1000u);
 
-            auto& move = entity.get_or_add<core::component::move_component>();
+            auto& move = entity.get_or_add<core::component::physics_component>();
             move.angle_speed = core::math::fpi / 2.f;
         }
 
         {
             auto& entity = storage.add<core::component::entity>();
-            entity.get_transform().set_pos({ 0.f, 500.f });
+            entity.get_transform().set_pos({ 500.f, 0.f });
 
             auto& sprite = entity.get_or_add<core::component::sprite_component>("icon", "sprite_basic");
             sprite.set_priority(1000u);
 
-            auto& move = entity.get_or_add<core::component::move_component>();
+            auto& move = entity.get_or_add<core::component::physics_component>();
             move.angle_speed = core::math::fpi / -2.f;
         }
 
@@ -67,7 +67,7 @@ namespace
             auto& sprite = entity.get_or_add<core::component::sprite_component>("fan", "sprite_basic");
             sprite.set_priority(1000u);
 
-            auto& move = entity.get_or_add<core::component::move_component>();
+            auto& move = entity.get_or_add<core::component::physics_component>();
             move.angle_speed = core::math::fpi;
         }
     }
@@ -107,7 +107,7 @@ namespace
         if (debug_buffer) {
             if (const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();
-                const auto size = fvector2d(screen_size) * 0.2f;
+                const auto size = fvector2d(screen_size) * 0.4f;
                 const auto pos = fvector2d(screen_size) * -0.5f + size * 0.5f + fvector2d{ 50.f, 50.f };
 
                 drawer.draw(0u, core::draw::texture_unit(pos, size, 0.f, debug_buffer->get_texture(), *shader));
