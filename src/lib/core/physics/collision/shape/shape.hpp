@@ -1,7 +1,7 @@
 #pragma once
 
-#include <core/physics/collision/circle_shape.hpp>
-#include <core/physics/collision/sprite_shape.hpp>
+#include <core/physics/collision/shape/circle.hpp>
+#include <core/physics/collision/shape/sprite.hpp>
 
 namespace liqelligence::core::physics::collision
 {

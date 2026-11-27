@@ -1,4 +1,4 @@
-#include "sprite_shape.hpp"
+#include "sprite.hpp"
 
 #include <core/draw/units/texture_unit.hpp>
 #include <core/draw/drawer.hpp>

@@ -5,7 +5,7 @@
 #include <core/component/types/physics_component.hpp>
 #include <core/component/types/sprite_component.hpp>
 #include <core/component/types/collision_component.hpp>
-#include <core/physics/collision/circle_shape.hpp>
+#include <core/physics/collision/shape/circle.hpp>
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
 #include <core/math/math.hpp>

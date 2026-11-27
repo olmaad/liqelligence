@@ -2,7 +2,7 @@
 
 #include <core/component/interface/draw_component.hpp>
 #include <core/component/component.hpp>
-#include <core/physics/collision/collision.hpp>
+#include <core/physics/collision/shape/shape.hpp>
 
 namespace liqelligence::core::component
 {
