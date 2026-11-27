@@ -1,6 +1,7 @@
 #pragma once
 
 #include <core/glwrappers/texture.hpp>
+#include <core/resource/getter.hpp>
 #include <core/math/types.hpp>
 #include <gl/glew.h>
 
@@ -23,4 +24,7 @@ namespace liqelligence::core::resource
         gl::texture _texture;
 
     };
+
+    template<>
+    std::shared_ptr<sprite> find(const std::string& name);
 }

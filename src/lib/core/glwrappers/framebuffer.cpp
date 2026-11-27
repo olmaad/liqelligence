@@ -1,6 +1,8 @@
 #include "framebuffer.hpp"
 
 #include <core/draw/screen.hpp>
+#include <core/resource/library/framebuffer_library.hpp>
+#include <core/resource/library/library.hpp>
 #include <core/context/context.hpp>
 
 namespace liqelligence::core::gl
@@ -92,5 +94,15 @@ namespace liqelligence::core::gl
         if (_handle) {
             glDeleteFramebuffers(1, &_handle);
         }
+    }
+}
+
+namespace liqelligence::core::resource
+{
+    template<>
+    std::shared_ptr<gl::framebuffer> find(const std::string& name)
+    {
+        const auto& framebuffers = context::get<library>().get<framebuffer_library>();
+        return framebuffers.find(name);
     }
 }

@@ -1,5 +1,9 @@
 #include "shader.hpp"
 
+#include <core/resource/library/shader_library.hpp>
+#include <core/resource/library/library.hpp>
+#include <core/context/context.hpp>
+
 #define DEFINE_UNIFORM_SETTER(type, ...) \
     void shader::set_uniform(std::string_view name, type value) const \
     { \
@@ -120,5 +124,12 @@ namespace liqelligence::core::resource
     GLint shader::find_uniform(std::string_view name) const
     {
         return _handle ? glGetUniformLocation(_handle, name.data()) : -1;
+    }
+
+    template<>
+    std::shared_ptr<shader> find(const std::string& name)
+    {
+        const auto& shaders = context::get<library>().get<shader_library>();
+        return shaders.find(name);
     }
 }

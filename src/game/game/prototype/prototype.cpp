@@ -8,11 +8,11 @@
 #include <core/component/storage.hpp>
 #include <core/component/entity.hpp>
 #include <core/resource/loading/sprite_resource_loader.hpp>
-#include <core/resource/library/framebuffer_library.hpp>
-#include <core/resource/library/sprite_library.hpp>
-#include <core/resource/library/shader_library.hpp>
+#include <core/resource/types/shader.hpp>
 #include <core/resource/types/sprite.hpp>
 #include <core/resource/manager.hpp>
+#include <core/resource/library/framebuffer_library.hpp>
+#include <core/resource/library/library.hpp>
 #include <core/glwrappers/framebuffer.hpp>
 #include <core/draw/units/texture_unit.hpp>
 #include <core/draw/screen.hpp>
@@ -75,7 +75,7 @@ namespace
 
             auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
                 {
-                    core::physics::collision::sprite_shape(core::context::get<core::resource::library>().get<core::resource::sprite_library>().find("fan"))
+                    core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan"))
                 });
         }
     }
@@ -94,10 +94,9 @@ namespace
     {
         auto& drawer = core::context::get<core::draw::drawer>();
         const auto& storage = core::context::get<core::component::storage>();
-        const auto& framebuffers = core::context::get<core::resource::library>().get<core::resource::framebuffer_library>();
 
         // Debug draw
-        const auto debug_buffer = framebuffers.find("debug");
+        const auto debug_buffer = core::resource::find<core::gl::framebuffer>("debug");
         if (debug_buffer) {
             for (const auto& it : storage.get_all<game::debug_components>()) {
                 it.debug_draw();
@@ -107,7 +106,7 @@ namespace
         }
 
         // Collision draw
-        const auto collision_buffer = framebuffers.find("collision");
+        const auto collision_buffer = core::resource::find<core::gl::framebuffer>("collision");
         if (collision_buffer) {
             for (const auto& it : storage.get_all<game::collision_components>()) {
                 it.draw();
@@ -124,7 +123,7 @@ namespace
         drawer.flush({ .pass_type = core::draw::pass::stencil });
 
         if (debug_buffer) {
-            if (const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("sprite_basic")) {
+            if (const auto shader = core::resource::find<core::resource::shader>("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();
                 const auto size = fvector2d(screen_size) * 0.3f;
                 const auto pos = fvector2d(screen_size) * -0.5f + size * 0.5f + fvector2d{ 50.f, 50.f };
@@ -134,7 +133,7 @@ namespace
         }
 
         if (collision_buffer) {
-            if (const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("sprite_basic")) {
+            if (const auto shader = core::resource::find<core::resource::shader>("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();
                 const auto size = fvector2d(screen_size) * 0.3f;
                 const auto pos = fvector2d(screen_size) * -0.5f + size * fvector2d{ 0.5f, 1.5f } + fvector2d{ 50.f, 100.f };

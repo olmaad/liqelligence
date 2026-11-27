@@ -1,7 +1,6 @@
 #include "line_unit.hpp"
 
 #include <core/glwrappers/vertex_array.hpp>
-#include <core/resource/library/shader_library.hpp>
 #include <core/resource/types/shader.hpp>
 #include <core/context/context.hpp>
 #include <core/draw/bindable.hpp>
@@ -45,7 +44,7 @@ namespace liqelligence::core::draw
 
         co_yield lambda_action([&units](settings settings)
             {
-                const auto shader = core::context::get<core::resource::library>().get<core::resource::shader_library>().find("line_basic");
+                const auto shader = resource::find<resource::shader>("line_basic");
                 if (!shader) {
                     return;
                 }

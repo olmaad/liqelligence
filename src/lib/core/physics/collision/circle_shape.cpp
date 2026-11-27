@@ -2,10 +2,8 @@
 
 #include <core/draw/units/circle_unit.hpp>
 #include <core/draw/drawer.hpp>
-#include <core/resource/library/shader_library.hpp>
-#include <core/resource/library/library.hpp>
+#include <core/resource/types/shader.hpp>
 #include <core/component/entity.hpp>
-#include <core/context/context.hpp>
 
 namespace liqelligence::core::physics::collision
 {
@@ -16,7 +14,7 @@ namespace liqelligence::core::physics::collision
 
     void circle_shape::draw(const component::entity& entity) const
     {
-        const auto shader = context::get<resource::library>().get<resource::shader_library>().find("circle_collision");
+        const auto shader = resource::find<resource::shader>("circle_collision");
         if (!shader) {
             return;
         }

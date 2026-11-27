@@ -1,7 +1,6 @@
 #include "sprite_component.hpp"
 
-#include <core/resource/library/sprite_library.hpp>
-#include <core/resource/library/shader_library.hpp>
+#include <core/resource/types/shader.hpp>
 #include <core/resource/types/sprite.hpp>
 #include <core/draw/units/texture_unit.hpp>
 #include <core/draw/drawer.hpp>
@@ -11,16 +10,14 @@ namespace liqelligence::core::component
 {
     sprite_component::sprite_component(const std::string& sprite, const std::string& shader)
     {
-        auto& sprites = core::context::get<core::resource::library>().get<core::resource::sprite_library>();
-        _sprite = sprites.find(sprite);
+        _sprite = resource::find<resource::sprite>(sprite);
 
         if (_sprite) {
             const auto size = _sprite->get_original_size();
             set_size(size);
         }
 
-        auto& shaders = core::context::get<core::resource::library>().get<core::resource::shader_library>();
-        _shader = shaders.find(shader);
+        _shader = resource::find<resource::shader>(shader);
     }
 
     void sprite_component::draw() const

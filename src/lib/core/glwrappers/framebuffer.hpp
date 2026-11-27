@@ -2,6 +2,7 @@
 
 #include <gl/glew.h>
 #include <core/glwrappers/texture.hpp>
+#include <core/resource/getter.hpp>
 #include <core/math/types.hpp>
 
 namespace liqelligence::core::gl
@@ -36,4 +37,10 @@ namespace liqelligence::core::gl
         GLuint _handle = 0u;
         texture _texture;
     };
+}
+
+namespace liqelligence::core::resource
+{
+    template<>
+    std::shared_ptr<gl::framebuffer> find(const std::string& name);
 }

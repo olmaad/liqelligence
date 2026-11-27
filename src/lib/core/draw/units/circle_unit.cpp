@@ -1,6 +1,5 @@
 #include "circle_unit.hpp"
 
-#include <core/resource/library/shader_library.hpp>
 #include <core/resource/types/shader.hpp>
 #include <core/context/context.hpp>
 #include <core/draw/bindable.hpp>

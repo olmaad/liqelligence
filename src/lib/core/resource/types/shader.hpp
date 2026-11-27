@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gl/glew.h>
+#include <core/resource/getter.hpp>
 #include <core/math/types.hpp>
 
 #define DECLARE_UNIFORM_SETTER(type) void set_uniform(std::string_view name, type value) const;
@@ -45,6 +46,9 @@ namespace liqelligence::core::resource
         GLuint _handle = 0u;
 
     };
+
+    template<>
+    std::shared_ptr<shader> find(const std::string& name);
 }
 
 #undef DECLARE_UNIFORM_SETTER
