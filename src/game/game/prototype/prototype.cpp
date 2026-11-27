@@ -35,8 +35,8 @@ namespace
         }
 
         auto& framebuffers = core::context::get<core::resource::library>().get<core::resource::framebuffer_library>();
-        framebuffers.add_fullscreen("collision");
-        framebuffers.add_fullscreen("debug");
+        framebuffers.add("collision", std::make_shared<core::gl::framebuffer>(uvector2d{ 1680, 720 }));
+        framebuffers.add("debug", std::make_shared<core::gl::framebuffer>(uvector2d{ 1680, 720 }));
 
         auto& storage = core::context::get<core::component::storage>();
 
@@ -125,8 +125,8 @@ namespace
         if (debug_buffer) {
             if (const auto shader = core::resource::find<core::resource::shader>("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();
-                const auto size = fvector2d(screen_size) * 0.3f;
-                const auto pos = fvector2d(screen_size) * -0.5f + size * 0.5f + fvector2d{ 50.f, 50.f };
+                const auto size = fvector2d(debug_buffer->get_size()) * 0.25f;
+                const auto pos = fvector2d(screen_size) * -0.5f + size * 0.5f + fvector2d{ 20.f, 20.f };
 
                 drawer.draw(0u, core::draw::texture_unit(pos, size, {}, 0.f, debug_buffer->get_texture(), *shader));
             }
@@ -135,8 +135,8 @@ namespace
         if (collision_buffer) {
             if (const auto shader = core::resource::find<core::resource::shader>("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();
-                const auto size = fvector2d(screen_size) * 0.3f;
-                const auto pos = fvector2d(screen_size) * -0.5f + size * fvector2d{ 0.5f, 1.5f } + fvector2d{ 50.f, 100.f };
+                const auto size = fvector2d(collision_buffer->get_size()) * 0.25f;
+                const auto pos = fvector2d(screen_size) * -0.5f + size * fvector2d{ 0.5f, 1.5f } + fvector2d{ 20.f, 40.f };
 
                 drawer.draw(0u, core::draw::texture_unit(pos, size, {}, 0.f, collision_buffer->get_texture(), *shader));
             }

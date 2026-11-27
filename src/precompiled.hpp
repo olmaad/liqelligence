@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <concepts>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -14,7 +15,9 @@
 #include <list>
 #include <memory>
 #include <numbers>
+#include <queue>
 #include <ranges>
+#include <stack>
 #include <string>
 #include <tuple>
 #include <type_traits>

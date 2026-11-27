@@ -73,15 +73,13 @@ namespace liqelligence::core::gl
     void framebuffer::bind() const
     {
         glBindFramebuffer(GL_FRAMEBUFFER, _handle);
-        glViewport(0, 0, _size.x, _size.y);
+        context::get<draw::screen>().push_surface(draw::surface{ .size = _size });
     }
 
     void framebuffer::unbind() const
     {
         glBindFramebuffer(GL_FRAMEBUFFER, 0u);
-
-        const auto size = context::get<draw::screen>().get_size();
-        glViewport(0, 0, size.x, size.y);
+        context::get<draw::screen>().pop_surface();
     }
 
     framebuffer::operator bool() const
