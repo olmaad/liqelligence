@@ -8,7 +8,7 @@ layout(location = 4) in float a_rotation;
 
 uniform vec2 u_screen_size;
 
-out float strength;
+out vec3 force;
 
 void main()
 {
@@ -16,5 +16,6 @@ void main()
 
     gl_Position = vec4(pos_normalized, 0.0, 1.0);
 
-    strength = cos(radians(90.0 * length(a_surface_pos)));
+    force.xy = a_surface_pos;
+    force.z = cos(radians(clamp(90.0 * length(a_surface_pos), 0.0, 90.0)));
 }

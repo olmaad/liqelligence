@@ -1,6 +1,7 @@
 #version 330 core
 
 in vec2 uv;
+in mat2 rotation;
 
 uniform sampler2D u_sprite;
 
@@ -13,6 +14,7 @@ void main()
         discard;
     }
     else {
-        color = vec4(1.0, 1.0, 1.0, 1.0);
+        vec2 force = ((sprite_color.xy - vec2(0.5, 0.5)) * rotation) + vec2(0.5, 0.5);
+        color = vec4(force.x, force.y, 0.0, 1.0);
     }
 }

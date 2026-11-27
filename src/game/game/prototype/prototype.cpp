@@ -67,7 +67,7 @@ namespace
         {
             auto& entity = storage.add<core::component::entity>();
 
-            auto& sprite = entity.get_or_add<core::component::sprite_component>("fan", "sprite_basic");
+            auto& sprite = entity.get_or_add<core::component::sprite_component>("fan_sprite", "sprite_basic");
             sprite.set_priority(1000u);
 
             auto& move = entity.get_or_add<core::component::physics_component>();
@@ -75,7 +75,7 @@ namespace
 
             auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
                 {
-                    core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan"))
+                    core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan_collision"))
                 });
         }
     }

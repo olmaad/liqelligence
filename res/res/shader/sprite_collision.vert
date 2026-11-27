@@ -9,6 +9,7 @@ layout(location = 4) in float a_rotation;
 uniform vec2 u_screen_size;
 
 out vec2 uv;
+out mat2 rotation;
 
 void main()
 {
@@ -17,7 +18,7 @@ void main()
     float rotation_cos = cos(a_rotation);
     float rotation_sin = sin(a_rotation);
 
-    mat2 rotation = mat2(
+    rotation = mat2(
         rotation_cos, rotation_sin,
         -rotation_sin, rotation_cos
     );
