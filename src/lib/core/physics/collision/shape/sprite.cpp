@@ -14,7 +14,12 @@ namespace liqelligence::core::physics::collision
     {
     }
 
-    void sprite_shape::draw(const component::entity& entity) const
+    fvector2d sprite_shape::get_bounding_box(const component::entity& entity) const
+    {
+        return {};
+    }
+
+    void sprite_shape::draw_shape(const component::entity& entity) const
     {
         if (!_sprite) {
             return;
@@ -29,5 +34,9 @@ namespace liqelligence::core::physics::collision
 
         const auto& transform = entity.get_transform();
         drawer.draw(0u, draw::texture_unit(transform.get_pos(), _sprite->get_original_size(), { false, true }, transform.get_rotation(), _sprite->get_texture(), *shader));
+    }
+
+    void sprite_shape::draw_force(const component::entity& entity, size_t id, fvector2d output_pos) const
+    {
     }
 }

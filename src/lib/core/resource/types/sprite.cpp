@@ -8,7 +8,7 @@ namespace liqelligence::core::resource
 {
     sprite::sprite(uvector2d size, std::vector<uint8_t>&& data)
         : _size(size)
-        , _texture(size, std::forward<std::vector<uint8_t>&&>(data))
+        , _texture(size, GL_RGBA8, std::forward<std::vector<uint8_t>&&>(data))
     {
     }
 

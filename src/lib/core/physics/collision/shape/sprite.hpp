@@ -15,7 +15,10 @@ namespace liqelligence::core::physics::collision
     public:
         sprite_shape(std::shared_ptr<resource::sprite> sprite);
 
-        void draw(const component::entity& entity) const override;
+        fvector2d get_bounding_box(const component::entity& entity) const override;
+
+        void draw_shape(const component::entity& entity) const override;
+        void draw_force(const component::entity& entity, size_t id, fvector2d output_pos) const override;
 
     private:
         std::shared_ptr<resource::sprite> _sprite;

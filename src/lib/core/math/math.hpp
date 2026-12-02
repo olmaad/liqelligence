@@ -18,6 +18,12 @@ namespace liqelligence::core::math
         return glm::abs(value);
     }
 
+    template<floating_vector t_vector>
+    t_vector max(const t_vector& first, const t_vector& second)
+    {
+        return glm::max(first, second);
+    }
+
     template<typename t_value>
         requires std::integral<t_value> || std::floating_point<t_value>
     t_value clamp(t_value value, t_value min, t_value max)
@@ -35,6 +41,12 @@ namespace liqelligence::core::math
     bool equal(const t_vector& first, const t_vector& second)
     {
         return glm::all(glm::equal(first, second, glm::epsilon<typename t_vector::value_type>()));
+    }
+
+    template<floating_vector t_vector>
+    bool equal_any(const t_vector& first, const t_vector& second)
+    {
+        return glm::any(glm::equal(first, second, glm::epsilon<typename t_vector::value_type>()));
     }
 
     template<floating_vector t_vector>

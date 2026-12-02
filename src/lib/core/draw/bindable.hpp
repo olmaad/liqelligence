@@ -8,7 +8,7 @@ namespace liqelligence::core::draw
         bindable.unbind();
     };
 
-    template<bindable_type t_bindable>
+    template<bindable_type t_bindable, typename t_bind_settings = bool>
     class scoped_bind
     {
     public:
@@ -18,9 +18,21 @@ namespace liqelligence::core::draw
             _bindable.bind();
         }
 
+        scoped_bind(t_bindable& bindable, t_bind_settings settings)
+            : _bindable(bindable)
+            , _settings(settings)
+        {
+            _bindable.bind(_settings);
+        }
+
         ~scoped_bind()
         {
-            _bindable.unbind();
+            if constexpr (std::invocable<decltype(&t_bindable::bind), t_bindable&, t_bind_settings>) {
+                _bindable.unbind(_settings);
+            }
+            else {
+                _bindable.unbind();
+            }
         }
 
         t_bindable& operator*() { return _bindable; }
@@ -30,6 +42,7 @@ namespace liqelligence::core::draw
 
     private:
         t_bindable& _bindable;
+        t_bind_settings _settings = {};
 
     };
 }

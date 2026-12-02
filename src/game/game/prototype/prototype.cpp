@@ -14,6 +14,7 @@
 #include <core/resource/library/framebuffer_library.hpp>
 #include <core/resource/library/library.hpp>
 #include <core/glwrappers/framebuffer.hpp>
+#include <core/physics/collision/collision.hpp>
 #include <core/draw/units/texture_unit.hpp>
 #include <core/draw/screen.hpp>
 #include <core/draw/drawer.hpp>
@@ -77,12 +78,19 @@ namespace
                 {
                     core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan_collision"))
                 });
+            collision.movable = false;
         }
     }
 
     void update(float dt)
     {
         const auto& storage = core::context::get<core::component::storage>();
+
+        const auto collision_components = storage.get_all<game::collision_components>()
+            | std::views::transform([](auto& it) { return std::reference_wrapper(it); })
+            | std::ranges::to<std::vector>();
+        core::context::get<core::physics::collision::system>().calculate_collisions(collision_components);
+
         for (auto& it : storage.get_all<game::update_components>()) {
             it.update(dt);
         }
@@ -105,17 +113,11 @@ namespace
             drawer.flush({ .pass_type = core::draw::pass::stencil }, *debug_buffer, true);
         }
 
-        // Collision draw
-        const auto collision_buffer = core::resource::find<core::gl::framebuffer>("collision");
-        if (collision_buffer) {
-            for (const auto& it : storage.get_all<game::collision_components>()) {
-                it.draw();
-            }
-
-            drawer.flush({ .pass_type = core::draw::pass::blend }, *collision_buffer, true);
+        // Normal draw
+        for (const auto& it : storage.get_all<game::collision_components>()) {
+            it.draw_collision();
         }
 
-        // Normal draw
         for (const auto& it : storage.get_all<game::drawable_components>()) {
             it.draw();
         }
@@ -132,6 +134,7 @@ namespace
             }
         }
 
+        const auto collision_buffer = core::resource::find<core::gl::framebuffer>("_collision");
         if (collision_buffer) {
             if (const auto shader = core::resource::find<core::resource::shader>("sprite_basic")) {
                 const auto screen_size = core::context::get<core::draw::screen>().get_size();

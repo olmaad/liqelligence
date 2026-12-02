@@ -10,7 +10,10 @@ namespace liqelligence::core::physics::collision
     public:
         circle_shape(float radius);
 
-        void draw(const component::entity& entity) const override;
+        fvector2d get_bounding_box(const component::entity&) const override;
+
+        void draw_shape(const component::entity& entity) const override;
+        void draw_force(const component::entity& entity, size_t id, fvector2d output_pos) const override;
 
     private:
         float _radius = {};

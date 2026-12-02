@@ -86,10 +86,16 @@ namespace liqelligence::core::gl
                 return;
             }
 
-            glBindBuffer(gl_type, _handle);
+            switch (gl_type) {
+            case GL_ARRAY_BUFFER: {
+                glBindBuffer(gl_type, _handle);
 
-            for (const auto& it : _attributes) {
-                enable_attribute(it);
+                for (const auto& it : _attributes) {
+                    enable_attribute(it);
+                }
+
+                break;
+            }
             }
         }
 
@@ -99,11 +105,16 @@ namespace liqelligence::core::gl
                 return;
             }
 
-            for (const auto& it : _attributes) {
-                disable_attribute(it);
-            }
+            switch (gl_type) {
+            case GL_ARRAY_BUFFER: {
+                for (const auto& it : _attributes) {
+                    disable_attribute(it);
+                }
 
-            glBindBuffer(gl_type, 0u);
+                glBindBuffer(gl_type, 0u);
+                break;
+            }
+            }
         }
 
         void write_data(const std::vector<t_value>& data, GLenum usage) const
