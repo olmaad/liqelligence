@@ -2,17 +2,11 @@
 
 namespace liqelligence::core::gl
 {
-    texture::texture(uvector2d size, GLenum format)
-        : _format(format)
-        , _size(size)
+    texture::texture(uvector2d size, GLenum format, color_vector fill)
+        : texture(size, format)
     {
-        glCreateTextures(GL_TEXTURE_2D, 1, &_handle);
         if (_handle) {
-            glTextureStorage2D(_handle, 1, format, size.x, size.y);
-            glTextureParameteri(_handle, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-            glTextureParameteri(_handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glTextureParameteri(_handle, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTextureParameteri(_handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glClearTexImage(_handle, 0, GL_RGBA, GL_FLOAT, &fill);
         }
     }
 
@@ -37,6 +31,7 @@ namespace liqelligence::core::gl
     texture& texture::operator=(texture&& other) noexcept
     {
         destroy();
+        _format = other._format;
         _handle = std::exchange(other._handle, 0u);
         _size = std::exchange(other._size, {});
 
@@ -90,9 +85,35 @@ namespace liqelligence::core::gl
         }
     }
 
+    std::vector<fvector4d> texture::read_pixels() const
+    {
+        if (!_handle) {
+            return {};
+        }
+
+        std::vector<fvector4d> result(_size.x * _size.y);
+        glGetTextureImage(_handle, 0, GL_RGBA, GL_FLOAT, result.size() * sizeof(fvector4d), result.data());
+
+        return result;
+    }
+
     texture::operator bool() const
     {
         return !!_handle;
+    }
+
+    texture::texture(uvector2d size, GLenum format)
+        : _format(format)
+        , _size(size)
+    {
+        glCreateTextures(GL_TEXTURE_2D, 1, &_handle);
+        if (_handle) {
+            glTextureStorage2D(_handle, 1, format, size.x, size.y);
+            glTextureParameteri(_handle, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTextureParameteri(_handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTextureParameteri(_handle, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTextureParameteri(_handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
     }
 
     void texture::destroy()

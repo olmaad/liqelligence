@@ -8,7 +8,7 @@
 namespace liqelligence::core::gl
 {
     framebuffer::framebuffer(uvector2d size)
-        : _texture(size, GL_RGBA8)
+        : _texture(size, GL_RGBA32F, color_vector{})
         , _size(size)
     {
         if (!_texture) {

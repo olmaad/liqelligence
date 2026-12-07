@@ -18,8 +18,8 @@ layout(std430, binding = 6) readonly buffer IDs
 
 uniform vec2 u_screen_size;
 
-out vec2 pos;
-out vec2 offset;
+flat out vec2 pos;
+flat out vec2 offset;
 out vec3 own_force;
 flat out int id;
 

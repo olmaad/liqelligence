@@ -10,17 +10,15 @@ namespace liqelligence::core::component
 
 namespace liqelligence::core::physics::collision
 {
+    using component_ref_vector = std::vector<std::reference_wrapper<component::i_collision_component>>;
+
     class system : public context_item
     {
     public:
         system();
         ~system() noexcept override;
 
-        void calculate_collisions(const std::vector<std::reference_wrapper<component::i_collision_component>>& components);
-
-    private:
-        static void prepare_collision_map(const std::vector<std::reference_wrapper<component::i_collision_component>>& components);
-        static std::tuple<gl::texture, std::vector<fvector2d>> prepare_force_texture(const std::vector<std::reference_wrapper<component::i_collision_component>>& components);
+        void apply_collisions(float dt, const component_ref_vector& components);
 
     };
 }

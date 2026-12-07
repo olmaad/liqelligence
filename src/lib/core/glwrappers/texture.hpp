@@ -23,7 +23,7 @@ namespace liqelligence::core::gl
         };
 
     public:
-        texture(uvector2d size, GLenum format);
+        texture(uvector2d size, GLenum format, color_vector fill);
         texture(uvector2d size, GLenum format, std::vector<uint8_t>&& data);
         texture(const texture&) = delete;
         texture(texture&& other) noexcept;
@@ -38,9 +38,13 @@ namespace liqelligence::core::gl
         void bind(bind_settings settings = {}) const;
         void unbind(bind_settings settings = {}) const;
 
+        std::vector<fvector4d> read_pixels() const;
+
         operator bool() const;
 
     private:
+        texture(uvector2d size, GLenum format);
+
         void destroy();
 
     private:

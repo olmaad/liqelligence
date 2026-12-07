@@ -14,7 +14,7 @@ namespace liqelligence::core::component
         PROPERTY(float, mass);
         PROPERTY(float, friction);
 
-        PROPERTY(fvector2d, force);
+        CHANNEL_PROPERTY(fvector2d, force);
         PROPERTY(fvector2d, speed);
 
         PROPERTY(float, angle_speed);

@@ -14,7 +14,7 @@ namespace liqelligence::game
 {
     void spawner_component::update(float dt)
     {
-        constexpr float spawn_every = 0.5f;
+        constexpr float spawn_every = 0.2f;
 
         _timer += dt;
 

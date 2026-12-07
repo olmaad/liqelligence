@@ -62,17 +62,68 @@ namespace liqelligence::core
 
     };
 
-    template<typename t_owner, typename t_value, typename t_base = property_impl<t_owner, t_value>>
-    class readonly_property_impl : public t_base
+    template<typename t_owner, typename t_value>
+    class readonly_property_impl : public property_impl<t_owner, t_value>
     {
         friend t_owner;
 
     protected:
-        using t_base::set;
+        using property_impl<t_owner, t_value>::set;
 
+    };
+
+    template<typename t_owner, typename t_value>
+    class channel_property_impl
+    {
+        friend t_owner;
+
+    public:
+        signal<void(t_value)> on_changed;
+
+    public:
+        channel_property_impl()
+        {
+        }
+
+        channel_property_impl(const channel_property_impl&) = delete;
+        channel_property_impl(channel_property_impl&&) = default;
+        channel_property_impl& operator=(const channel_property_impl&) = delete;
+        channel_property_impl& operator=(channel_property_impl&&) = default;
+
+        t_value get() const
+        {
+            return std::ranges::fold_left_first(_channels | std::views::values, std::plus<t_value>{}).value_or(t_value{});
+        }
+
+        template<typename t_channel>
+        t_value get() const
+        {
+            const auto it = _channels.find(typeid(t_channel));
+            if (it != _channels.end()) {
+                return it->second;
+            }
+
+            return t_value{};
+        }
+
+        template<typename t_channel>
+        void set(t_value value)
+        {
+            _channels[typeid(t_channel)] = value;
+        }
+
+    protected:
+        std::unordered_map<std::type_index, t_value> _channels;
+
+    };
+
+    template<typename t_property, typename t_value>
+    concept property_type_of = requires(t_property property) {
+        property.get();
+        property.set(t_value{});
     };
 }
 
 #define PROPERTY(type, name) liqelligence::core::property_impl<property_owner_t, type> name;
+#define CHANNEL_PROPERTY(type, name) liqelligence::core::channel_property_impl<property_owner_t, type> name;
 #define READONLY_PROPERTY(type, name) liqelligence::core::readonly_property_impl<property_owner_t, type> name;
-#define READONLY_PROPERTY_WITH_BASE(type, name, base) liqelligence::core::readonly_property_impl<property_owner_t, type, base> name;

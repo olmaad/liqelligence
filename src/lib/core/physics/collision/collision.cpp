@@ -11,87 +11,30 @@
 #include <core/draw/drawer.hpp>
 #include <core/math/math.hpp>
 
-namespace liqelligence::core::physics::collision
+namespace
 {
-    system::system()
+    using namespace liqelligence;
+
+    struct force_map
     {
-        auto& framebuffers = context::get<resource::library>().get<resource::framebuffer_library>();
-        framebuffers.add_fullscreen("_collision");
-    }
+        core::gl::texture texture;
+        std::vector<fvector2d> offsets;
+    };
 
-    system::~system() noexcept
+    struct collision_data
     {
-        auto& framebuffers = context::get<resource::library>().get<resource::framebuffer_library>();
-        framebuffers.remove("_collision");
-    }
+        core::component::i_collision_component& component;
+        fvector2d soft;
+        fvector2d hard;
+    };
 
-    void system::calculate_collisions(const std::vector<std::reference_wrapper<component::i_collision_component>>& components)
-    {
-        prepare_collision_map(components);
-
-        const auto& [texture, offsets] = prepare_force_texture(components);
-
-        if (!texture.get_size().x || !texture.get_size().y) {
-            return;
-        }
-
-        std::vector<float> pixels(texture.get_size().x * texture.get_size().y * 4);
-
-        {
-            draw::scoped_bind binded_texture(texture, gl::texture::bind_settings{ .mode = gl::texture::bind_mode::read });
-            glGetTexImage(
-                GL_TEXTURE_2D,
-                0,
-                GL_RGBA,
-                GL_FLOAT,
-                pixels.data()
-            );
-        }
-
-        std::vector<fvector3d> forces(components.size() + 2u, fvector3d{});
-
-        for (size_t it = 0u; it < pixels.size(); it += 4u) {
-            fvector4d pixel(
-                pixels.at(it),
-                pixels.at(it + 1u),
-                pixels.at(it + 2u),
-                pixels.at(it + 3u));
-
-            if (math::equal(pixel.a, 0.f)) {
-                continue;
-            }
-
-            size_t id = std::round(pixel.b * 10000.f);
-
-            auto force = fvector2d{ pixel.x, pixel.y } *2.f - fvector2d{ 1.f, 1.f };
-            force = force * pixel.a;
-
-            forces[id] += fvector3d{ force.x, force.y, 1.f };
-        }
-
-        for (auto& it : forces) {
-            if (!it.z) {
-                continue;
-            }
-
-            it = fvector3d(it.x / it.z, it.y / it.z, it.z);
-        }
-
-        for (size_t it = 0u; it < components.size(); ++it) {
-            const auto& force = forces.at(it);
-
-            auto& component = components.at(it).get();
-            component.apply_collision_force(fvector2d{ force.x, force.y });
-        }
-    }
-
-    void system::prepare_collision_map(const std::vector<std::reference_wrapper<component::i_collision_component>>& components)
+    void prepare_collision_map(const std::vector<std::reference_wrapper<core::component::i_collision_component>>& components)
     {
         if (components.empty()) {
             return;
         }
 
-        const auto collision_buffer = resource::find<gl::framebuffer>("_collision");
+        const auto collision_buffer = core::resource::find<core::gl::framebuffer>("_collision");
         if (!collision_buffer) {
             return;
         }
@@ -103,13 +46,13 @@ namespace liqelligence::core::physics::collision
             it.get().draw_collision();
         }
 
-        context::get<draw::drawer>().flush({ .pass_type = draw::pass::blend }, *collision_buffer, true);
+        core::context::get<core::draw::drawer>().flush({ .pass_type = core::draw::pass::blend }, *collision_buffer, true);
 
         glBlendEquation(GL_FUNC_ADD);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     }
 
-    std::tuple<gl::texture, std::vector<fvector2d>> system::prepare_force_texture(const std::vector<std::reference_wrapper<component::i_collision_component>>& components)
+    force_map prepare_force_map(const core::physics::collision::component_ref_vector& components)
     {
         fvector2d force_texture_size;
 
@@ -125,34 +68,119 @@ namespace liqelligence::core::physics::collision
             force_texture_size.y = std::max(force_texture_size.y, box.y);
         }
 
-        auto offsets = x_offsets
-            | std::views::transform([middle = force_texture_size.y * 0.5](float it) { return fvector2d{ it, middle }; })
-            | std::ranges::to<std::vector>();
+        force_map result{
+            .texture = core::gl::texture(uvector2d{ force_texture_size }, GL_RGBA32F, color_vector{}),
+            .offsets = x_offsets
+                | std::views::transform([middle = force_texture_size.y * 0.5](float it) { return fvector2d{ it, middle }; })
+                | std::ranges::to<std::vector>()
+        };
 
-        gl::texture collision_force_texture(uvector2d{ force_texture_size }, GL_RGBA32F);
-
-        const auto collision_buffer = resource::find<gl::framebuffer>("_collision");
+        const auto collision_buffer = core::resource::find<core::gl::framebuffer>("_collision");
         if (!collision_buffer) {
-            return std::make_tuple(std::move(collision_force_texture), std::move(offsets));
+            return result;
         }
 
-        draw::scoped_bind binded_collision_texture(collision_buffer->get_texture(), gl::texture::bind_settings{
-            .mode = gl::texture::bind_mode::bind,
+        core::draw::scoped_bind binded_collision_texture(collision_buffer->get_texture(), core::gl::texture::bind_settings{
+            .mode = core::gl::texture::bind_mode::bind,
             .index = 1u,
             .access = GL_READ_ONLY });
 
-        draw::scoped_bind binded_collision_force_texture(collision_force_texture, gl::texture::bind_settings{
-            .mode = gl::texture::bind_mode::bind,
+        core::draw::scoped_bind binded_collision_force_texture(result.texture, core::gl::texture::bind_settings{
+            .mode = core::gl::texture::bind_mode::bind,
             .index = 2u,
             .access = GL_WRITE_ONLY });
 
         for (size_t it = 0u; it < components.size(); ++it) {
             const auto& component = components.at(it).get();
-            component.draw_collision_force(it, offsets.at(it));
+            component.draw_collision_force(it, result.offsets.at(it));
         }
 
-        context::get<draw::drawer>().flush({ .pass_type = draw::pass::blend });
+        glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
+        core::context::get<core::draw::drawer>().flush({ .pass_type = core::draw::pass::blend });
 
-        return std::make_tuple(std::move(collision_force_texture), std::move(offsets));
+        return result;
+    }
+
+    std::vector<collision_data> calculate_collisions(const core::physics::collision::component_ref_vector& components, const force_map& forces)
+    {
+        if (const auto size = forces.texture.get_size(); !size.x || !size.y) {
+            return {};
+        }
+
+        glMemoryBarrier(GL_TEXTURE_UPDATE_BARRIER_BIT);
+        const auto pixels = forces.texture.read_pixels();
+
+        auto result = components
+            | std::views::transform([](const auto& it) { return collision_data{ .component = it.get() }; })
+            | std::ranges::to<std::vector>();
+
+        std::vector<size_t> count(result.size(), size_t{});
+
+        std::unordered_map<int, int> asdf;
+        const auto asdfff = std::ranges::fold_left_first(asdf | std::views::values, std::plus<>{});
+
+        // TODO: move to gpu
+        for (const auto& pixel : pixels) {
+            size_t id = std::round(pixel.b);
+            if (id >= result.size()) {
+                continue;
+            }
+
+            count[id] += 1u;
+
+            if (core::math::equal(pixel.a, 0.f)) {
+                continue;
+            }
+
+            const auto force = fvector2d{ pixel.x, pixel.y } *pixel.a;
+            const auto soft = force;
+            const auto hard = pixel.a > 0.9f
+                ? force
+                : fvector2d{};
+
+            auto& data = result[id];
+            data.soft += force;
+            data.hard += hard;
+        }
+
+        for (size_t it = 0u; it < result.size(); ++it) {
+            const auto it_count = count[it];
+            if (!it_count) {
+                continue;
+            }
+
+            auto& data = result[it];
+            data.soft = data.soft / static_cast<float>(it_count);
+            data.hard = data.hard / static_cast<float>(it_count);
+        }
+
+        return result;
+    }
+}
+
+namespace liqelligence::core::physics::collision
+{
+    system::system()
+    {
+        auto& framebuffers = context::get<resource::library>().get<resource::framebuffer_library>();
+        framebuffers.add_fullscreen("_collision");
+    }
+
+    system::~system() noexcept
+    {
+        auto& framebuffers = context::get<resource::library>().get<resource::framebuffer_library>();
+        framebuffers.remove("_collision");
+    }
+
+    void system::apply_collisions(float dt, const component_ref_vector& components)
+    {
+        prepare_collision_map(components);
+
+        const auto forces = prepare_force_map(components);
+        const auto collisions = calculate_collisions(components, forces);
+
+        for (auto& it : collisions) {
+            it.component.apply_collision_force(dt, it.soft, it.hard);
+        }
     }
 }

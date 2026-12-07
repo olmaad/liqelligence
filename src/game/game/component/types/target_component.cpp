@@ -1,7 +1,6 @@
 #include "target_component.hpp"
 
 #include <core/component/types/physics_component.hpp>
-#include <core/component/types/force_component.hpp>
 #include <core/draw/units/circle_unit.hpp>
 #include <core/draw/units/line_unit.hpp>
 #include <core/draw/drawer.hpp>
@@ -48,8 +47,6 @@ namespace liqelligence::game
         const auto speed = physics->speed.get();
         const auto speed_length = glm::length(speed);
 
-        auto& forces = entity->get_or_add<core::component::force_component>();
-
         if (speed_length > core::math::fmeaningful_epsilon) {
             const auto angle = core::math::angle(speed, direction);
 
@@ -59,12 +56,12 @@ namespace liqelligence::game
             const auto angle_clamped = core::math::clamp(angle, angle_min, angle_max);
 
             const auto force = core::math::rotate(glm::normalize(speed), angle_clamped) * core::math::abs(core::math::sin(core::math::clamp(angle, -core::math::fpi / 2.f, core::math::fpi / 2.f)));
-            forces.set_force_channel<direction_channel>(force * physics->mass.get() * correction_force.get());
+            physics->force.set<direction_channel>(force * physics->mass.get() * correction_force.get());
         }
 
         if (speed_length < gravity_speed_limit.get()) {
             const auto gravity = glm::normalize(direction) * physics->mass.get() * gravity_force.get();
-            forces.set_force_channel<gravity_channel>(gravity);
+            physics->force.set<gravity_channel>(gravity);
         }
     }
 

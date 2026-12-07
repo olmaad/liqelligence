@@ -4,6 +4,7 @@
 #include <core/math/types.hpp>
 #include <gl/glew.h>
 #include <glm/ext.hpp>
+#include <glm/gtx/projection.hpp>
 #include <glm/gtx/rotate_vector.hpp>
 #include <glm/gtx/vector_angle.hpp>
 #include <numbers>
@@ -11,6 +12,28 @@
 
 namespace liqelligence::core::math
 {
+    template<floating_vector t_vector>
+    bool is_null(const t_vector& value)
+    {
+        return glm::length2(value) <= glm::epsilon<typename t_vector::value_type>();
+    }
+
+    template<floating_vector t_vector>
+    t_vector normalize(t_vector value)
+    {
+        if (is_null(value)) {
+            return {};
+        }
+
+        return glm::normalize(value);
+    }
+
+    template<floating_vector t_vector>
+    typename t_vector::value_type length(const t_vector& vector)
+    {
+        return glm::length(vector);
+    }
+
     template<typename t_value>
         requires std::integral<t_value> || std::floating_point<t_value>
     t_value abs(t_value value)
@@ -31,6 +54,22 @@ namespace liqelligence::core::math
         return glm::clamp(value, min, max);
     }
 
+    template<floating_vector t_vector>
+    t_vector clamp(const t_vector& value, const t_vector& min, const t_vector& max)
+    {
+        return glm::clamp(value, min, max);
+    }
+
+    template<floating_vector t_vector>
+    t_vector clamp(const t_vector& value, typename t_vector::value_type max_length)
+    {
+        if (is_null(value) || max_length < glm::epsilon<typename t_vector::value_type>()) {
+            return {};
+        }
+
+        return length(value) > max_length ? normalize(value) * max_length : value;
+    }
+
     template<std::floating_point t_value>
     bool equal(t_value first, t_value second)
     {
@@ -47,16 +86,6 @@ namespace liqelligence::core::math
     bool equal_any(const t_vector& first, const t_vector& second)
     {
         return glm::any(glm::equal(first, second, glm::epsilon<typename t_vector::value_type>()));
-    }
-
-    template<floating_vector t_vector>
-    t_vector normalize(t_vector value)
-    {
-        if (glm::length2(value) <= glm::epsilon<typename t_vector::value_type>()) {
-            return value;
-        }
-
-        return glm::normalize(value);
     }
 
     template<std::floating_point t_value>
@@ -86,7 +115,7 @@ namespace liqelligence::core::math
     template<floating_vector t_vector>
     float angle(const t_vector& first, const t_vector& second)
     {
-        if (glm::length2(first) <= glm::epsilon<typename t_vector::value_type>() || glm::length2(second) <= glm::epsilon<typename t_vector::value_type>()) {
+        if (is_null(first) || is_null(second)) {
             return 0.f;
         }
 
@@ -94,9 +123,13 @@ namespace liqelligence::core::math
     }
 
     template<floating_vector t_vector>
-    float length(const t_vector& vector)
+    t_vector project(const t_vector& vector, const t_vector& onto)
     {
-        return glm::length(vector);
+        if (is_null(onto) || glm::dot(vector, onto) <= 0.f) {
+            return {};
+        }
+
+        return glm::proj(vector, onto);
     }
 
     fvector2d rotate(const fvector2d& vector, float angle);

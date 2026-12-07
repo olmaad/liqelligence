@@ -1,6 +1,6 @@
 #include "collision_component.hpp"
 
-#include <core/component/types/force_component.hpp>
+#include <core/component/types/physics_component.hpp>
 #include <core/component/entity.hpp>
 #include <core/resource/types/shader.hpp>
 #include <core/math/math.hpp>
@@ -8,6 +8,7 @@
 namespace
 {
     struct collision_channel {};
+    struct hard_collision_channel {};
 }
 
 namespace liqelligence::core::component
@@ -59,7 +60,7 @@ namespace liqelligence::core::component
         }
     }
 
-    void collision_component::apply_collision_force(fvector2d direction)
+    void collision_component::apply_collision_force(float dt, fvector2d soft, fvector2d hard)
     {
         if (!movable.get()) {
             return;
@@ -70,7 +71,21 @@ namespace liqelligence::core::component
             return;
         }
 
-        auto& forces = entity->get_or_add<force_component>();
-        forces.set_force_channel<collision_channel>(direction * 1000.f);
+        auto* physics = entity->find<physics_component>();
+        if (!physics) {
+            return;
+        }
+
+        const auto push_force_max = 50000.f * dt;
+        const auto push_force = math::clamp(soft * 50000.f * dt, push_force_max);
+
+        physics->force.set<collision_channel>(push_force);
+
+        if (!math::is_null(hard)) {
+            const auto push_speed_max = math::length(physics->speed.get()) * dt;
+            const auto push_speed = math::clamp(hard * 1000.f * dt, push_speed_max);
+
+            physics->speed = physics->speed.get() + push_speed;
+        }
     }
 }
