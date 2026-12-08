@@ -24,8 +24,15 @@ namespace
     struct collision_data
     {
         core::component::i_collision_component& component;
+
+        size_t count = 0u;
+
         fvector2d soft;
+        size_t soft_count = 0u;
+        fvector2d dense;
+        size_t dense_count = 0u;
         fvector2d hard;
+        size_t hard_count = 0u;
     };
 
     void prepare_collision_map(const std::vector<std::reference_wrapper<core::component::i_collision_component>>& components)
@@ -114,11 +121,6 @@ namespace
             | std::views::transform([](const auto& it) { return collision_data{ .component = it.get() }; })
             | std::ranges::to<std::vector>();
 
-        std::vector<size_t> count(result.size(), size_t{});
-
-        std::unordered_map<int, int> asdf;
-        const auto asdfff = std::ranges::fold_left_first(asdf | std::views::values, std::plus<>{});
-
         // TODO: move to gpu
         for (const auto& pixel : pixels) {
             size_t id = std::round(pixel.b);
@@ -126,32 +128,27 @@ namespace
                 continue;
             }
 
-            count[id] += 1u;
-
-            if (core::math::equal(pixel.a, 0.f)) {
-                continue;
-            }
-
-            const auto force = fvector2d{ pixel.x, pixel.y } *pixel.a;
-            const auto soft = force;
-            const auto hard = pixel.a > 0.9f
-                ? force
-                : fvector2d{};
-
             auto& data = result[id];
-            data.soft += force;
-            data.hard += hard;
-        }
+            data.count += 1u;
 
-        for (size_t it = 0u; it < result.size(); ++it) {
-            const auto it_count = count[it];
-            if (!it_count) {
+            if (core::math::equal(pixel.a, 0.f) || pixel.a < 0.f) {
                 continue;
             }
 
-            auto& data = result[it];
-            data.soft = data.soft / static_cast<float>(it_count);
-            data.hard = data.hard / static_cast<float>(it_count);
+            const auto force = fvector2d{ pixel.x, pixel.y };
+
+            data.soft += force;
+            data.soft_count += 1u;
+
+            if (pixel.a >= 0.9f && pixel.a < 10.f) {
+                data.dense += force;
+                data.dense_count += 1u;
+            }
+
+            if (pixel.a >= 10.f) {
+                data.hard += force;
+                data.hard_count += 1u;
+            }
         }
 
         return result;
@@ -180,7 +177,11 @@ namespace liqelligence::core::physics::collision
         const auto collisions = calculate_collisions(components, forces);
 
         for (auto& it : collisions) {
-            it.component.apply_collision_force(dt, it.soft, it.hard);
+            const auto soft = force{ .direction = it.soft, .coverage = static_cast<float>(it.soft_count) / std::max<size_t>(it.count, 1u) };
+            const auto dense = force{ .direction = it.dense, .coverage = static_cast<float>(it.dense_count) / std::max<size_t>(it.count, 1u) };
+            const auto hard = force{ .direction = it.hard, .coverage = static_cast<float>(it.hard_count) / std::max<size_t>(it.count, 1u) };
+
+            it.component.apply_collision_force(dt, soft, dense, hard);
         }
     }
 }

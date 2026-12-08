@@ -14,7 +14,7 @@ void main()
         discard;
     }
     else {
-        vec2 force = ((sprite_color.xy - vec2(0.5, 0.5)) * rotation) + vec2(0.5, 0.5);
-        color = vec4(force.x, force.y, 0.0, 1.0);
+        vec2 force = (sprite_color.xy * 2.0 - vec2(1.0)) * rotation;
+        color = vec4(force.x, force.y, 0.0, 10.0);
     }
 }

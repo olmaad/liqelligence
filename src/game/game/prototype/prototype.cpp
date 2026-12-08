@@ -66,19 +66,30 @@ namespace
         }
 
         {
-            auto& entity = storage.add<core::component::entity>();
-
-            auto& sprite = entity.get_or_add<core::component::sprite_component>("fan_sprite", "sprite_basic");
-            sprite.set_priority(1000u);
-
-            auto& move = entity.get_or_add<core::component::physics_component>();
-            move.angle_speed = core::math::fpi;
-
-            auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
+            const auto add_fan = [&storage](fvector2d pos, float rotation)
                 {
-                    core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan_collision"))
-                });
-            collision.movable = false;
+                    auto& entity = storage.add<core::component::entity>();
+                    entity.get_transform().set_pos(pos);
+
+                    auto& sprite = entity.get_or_add<core::component::sprite_component>("fan_sprite", "sprite_basic");
+                    sprite.set_priority(1000u);
+
+                    auto& move = entity.get_or_add<core::component::physics_component>();
+                    move.angle_speed = rotation;
+
+                    auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
+                        {
+                            core::physics::collision::sprite_shape(core::resource::find<core::resource::sprite>("fan_collision"))
+                        });
+                    collision.movable = false;
+                };
+
+            add_fan(fvector2d{}, core::math::fpi);
+            add_fan(fvector2d{ 700.f, 0.f }, core::math::fpi);
+            add_fan(fvector2d{ -300.f, 100.f }, {});
+            add_fan(fvector2d{ -300.f, 200.f }, {});
+            add_fan(fvector2d{ -300.f, -100.f }, {});
+            add_fan(fvector2d{ -300.f, -200.f }, {});
         }
     }
 
@@ -86,14 +97,14 @@ namespace
     {
         const auto& storage = core::context::get<core::component::storage>();
 
-        const auto collision_components = storage.get_all<game::collision_components>()
-            | std::views::transform([](auto& it) { return std::reference_wrapper(it); })
-            | std::ranges::to<std::vector>();
-        core::context::get<core::physics::collision::system>().calculate_collisions(collision_components);
-
         for (auto& it : storage.get_all<game::update_components>()) {
             it.update(dt);
         }
+
+        const auto collision_components = storage.get_all<game::collision_components>()
+            | std::views::transform([](auto& it) { return std::reference_wrapper(it); })
+            | std::ranges::to<std::vector>();
+        core::context::get<core::physics::collision::system>().apply_collisions(dt, collision_components);
 
         core::context::update();
     }
@@ -116,6 +127,10 @@ namespace
         // Normal draw
         for (const auto& it : storage.get_all<game::collision_components>()) {
             it.draw_collision();
+        }
+
+        for (const auto& it : storage.get_all<core::component::physics_component>()) {
+            it.debug_draw();
         }
 
         for (const auto& it : storage.get_all<game::drawable_components>()) {

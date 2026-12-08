@@ -38,7 +38,7 @@ namespace liqelligence::game
 
             auto& collision = entity.get_or_add<core::component::collision_component>(core::component::collision_component::shapes_vector
                 {
-                    core::physics::collision::circle_shape(sprite.get_size().x)
+                    core::physics::collision::circle_shape(0.6f * sprite.get_size().x)
                 });
 
             auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); });

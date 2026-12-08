@@ -46,16 +46,15 @@ namespace liqelligence::core
             on_changed(_value);
         }
 
-        operator t_value() const
-        {
-            return get();
-        }
+        operator t_value() const { return get(); }
+        property_impl& operator=(t_value value) { set(value); return *this; }
 
-        property_impl& operator=(t_value value)
-        {
-            set(value);
-            return *this;
-        }
+#define ARITHMETIC_OPERATOR(operator_type) property_impl& operator operator_type(t_value value) requires requires(t_value& first, const t_value& second) { first operator_type second; } { _value operator_type value; return *this; }
+        ARITHMETIC_OPERATOR(+= );
+        ARITHMETIC_OPERATOR(-= );
+        ARITHMETIC_OPERATOR(*= );
+        ARITHMETIC_OPERATOR(/= );
+#undef ARITHMETIC_OPERATOR
 
     protected:
         t_value _value;
@@ -110,6 +109,8 @@ namespace liqelligence::core
         void set(t_value value)
         {
             _channels[typeid(t_channel)] = value;
+
+            on_changed(get());
         }
 
     protected:
@@ -121,6 +122,11 @@ namespace liqelligence::core
     concept property_type_of = requires(t_property property) {
         property.get();
         property.set(t_value{});
+    };
+
+    template<typename t_property, typename t_value>
+    concept readonly_property_type_of = requires(t_property property) {
+        property.get();
     };
 }
 

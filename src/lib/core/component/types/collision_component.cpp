@@ -8,6 +8,7 @@
 namespace
 {
     struct collision_channel {};
+    struct dense_collision_channel {};
     struct hard_collision_channel {};
 }
 
@@ -60,9 +61,9 @@ namespace liqelligence::core::component
         }
     }
 
-    void collision_component::apply_collision_force(float dt, fvector2d soft, fvector2d hard)
+    void collision_component::apply_collision_force(float dt, physics::collision::force soft, physics::collision::force dense, physics::collision::force hard)
     {
-        if (!movable.get()) {
+        if (!movable) {
             return;
         }
 
@@ -76,16 +77,30 @@ namespace liqelligence::core::component
             return;
         }
 
-        const auto push_force_max = 50000.f * dt;
-        const auto push_force = math::clamp(soft * 50000.f * dt, push_force_max);
+        physics->force.set<collision_channel>(soft.direction * soft.coverage * 200.f * dt);
 
-        physics->force.set<collision_channel>(push_force);
+        if (!math::is_null(dense.direction)) {
+            const auto speed = physics->speed.get();
+            const auto push_speed = math::clamp(dense.direction * dense.coverage * 500.f, math::length(speed));
 
-        if (!math::is_null(hard)) {
-            const auto push_speed_max = math::length(physics->speed.get()) * dt;
-            const auto push_speed = math::clamp(hard * 1000.f * dt, push_speed_max);
+            physics->speed += push_speed * dt;
+        }
 
-            physics->speed = physics->speed.get() + push_speed;
+        if (!math::is_null(hard.direction)) {
+            constexpr auto bounce_time = 0.2f;
+
+            const auto speed = physics->speed.get();
+            const auto push_speed = math::project(math::normalize(hard.direction) * math::length(speed), -speed) + hard.direction * hard.coverage * 10.f;
+
+            physics->speed += push_speed * (dt / bounce_time);
+
+            const auto current_force = physics->force.get() - physics->force.get<hard_collision_channel>();
+            const auto bounce_force = math::project(-current_force, math::normalize(hard.direction) * math::length(current_force));
+
+            physics->force.set<hard_collision_channel>(bounce_force);
+        }
+        else {
+            physics->force.set<hard_collision_channel>({});
         }
     }
 }

@@ -129,7 +129,7 @@ namespace liqelligence::core::math
             return {};
         }
 
-        return glm::proj(vector, onto);
+        return clamp(glm::proj(vector, onto), length(onto));
     }
 
     fvector2d rotate(const fvector2d& vector, float angle);
