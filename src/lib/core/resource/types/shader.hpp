@@ -14,11 +14,12 @@ namespace liqelligence::core::resource
         enum class type
         {
             fragment = GL_FRAGMENT_SHADER,
-            vertex = GL_VERTEX_SHADER
+            vertex = GL_VERTEX_SHADER,
+            compute = GL_COMPUTE_SHADER
         };
 
     public:
-        shader(std::vector<uint8_t>&& fragment_code, std::vector<uint8_t>&& vertex_code);
+        shader(std::unordered_map<type, std::vector<uint8_t>>&& code);
         ~shader();
 
         bool valid() const;
@@ -38,7 +39,7 @@ namespace liqelligence::core::resource
         DECLARE_UNIFORM_SETTER(fvector4d);
 
     private:
-        static GLuint create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code);
+        static GLuint create_program(const std::unordered_map<type, std::vector<uint8_t>>& code);
         static GLuint compile(type type, const std::vector<uint8_t>& code);
         GLint find_uniform(std::string_view name) const;
 

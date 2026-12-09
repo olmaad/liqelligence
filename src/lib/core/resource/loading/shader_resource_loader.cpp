@@ -9,8 +9,8 @@ namespace liqelligence::core::resource
 {
     bool shader_resource_loader::valid() const
     {
-        const auto paths = break_path();
-        return std::filesystem::exists(paths.fragment) && std::filesystem::exists(paths.vertex);
+        const auto paths = find_paths();
+        return !paths.empty();
     }
 
     bool shader_resource_loader::loaded() const
@@ -25,11 +25,17 @@ namespace liqelligence::core::resource
             return;
         }
 
-        const auto paths = break_path();
-        auto fragment_data = _loader->read_data(paths.fragment);
-        auto vertex_data = _loader->read_data(paths.vertex);
+        const std::unordered_map<std::filesystem::path, shader::type> types{
+            { ".frag", shader::type::fragment },
+            { ".vert", shader::type::vertex },
+            { ".comp", shader::type::compute }
+        };
 
-        auto resource = std::make_shared<shader>(std::move(fragment_data), std::move(vertex_data));
+        auto code = find_paths()
+            | std::views::transform([this, &types](const auto& it) { return std::make_pair(types.at(it.extension()), _loader->read_data(it)); })
+            | std::ranges::to<std::unordered_map>();
+
+        auto resource = std::make_shared<shader>(std::move(code));
         if (!resource->valid()) {
             return;
         }
@@ -44,13 +50,18 @@ namespace liqelligence::core::resource
         shaders.remove(get_name());
     }
 
-    shader_resource_loader::paths shader_resource_loader::break_path() const
+    std::vector<std::filesystem::path> shader_resource_loader::find_paths() const
     {
-        auto result = paths{ _path, _path };
-        result.fragment.replace_extension("frag");
-        result.vertex.replace_extension("vert");
+        constexpr std::array<std::string_view, 3> extensions{
+            "frag",
+            "vert",
+            "comp"
+        };
 
-        return result;
+        return extensions
+            | std::views::transform([this](const auto& it) { auto path = _path; return path.replace_extension(it); })
+            | std::views::filter([](const auto& it) { return std::filesystem::exists(it); })
+            | std::ranges::to<std::vector>();
     }
 
     std::vector<uint8_t> shader_resource_loader::load_data() const

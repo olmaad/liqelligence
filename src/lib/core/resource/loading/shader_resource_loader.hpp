@@ -19,13 +19,6 @@ namespace liqelligence::core::resource
         std::vector<uint8_t> load_data() const override;
 
     private:
-        struct paths
-        {
-            std::filesystem::path fragment;
-            std::filesystem::path vertex;
-        };
-
-    private:
-        paths break_path() const;
+        std::vector<std::filesystem::path> find_paths() const;
     };
 }

@@ -24,8 +24,8 @@ namespace liqelligence::core::resource
     DEFINE_UNIFORM_SETTER(fvector3d, glUniform3f(uniform, value.x, value.y, value.z));
     DEFINE_UNIFORM_SETTER(fvector4d, glUniform4f(uniform, value.x, value.y, value.z, value.w));
 
-    shader::shader(std::vector<uint8_t>&& fragment_code, std::vector<uint8_t>&& vertex_code)
-        : _handle(create_program(fragment_code, vertex_code))
+    shader::shader(std::unordered_map<type, std::vector<uint8_t>>&& code)
+        : _handle(create_program(code))
     {
     }
 
@@ -69,18 +69,21 @@ namespace liqelligence::core::resource
         }
     }
 
-    GLuint shader::create_program(const std::vector<uint8_t>& fragment_code, const std::vector<uint8_t>& vertex_code)
+    GLuint shader::create_program(const std::unordered_map<type, std::vector<uint8_t>>& code)
     {
         GLuint handle{};
 
-        auto fragment_handle = compile(type::fragment, fragment_code);
-        auto vertex_handle = compile(type::vertex, vertex_code);
+        auto handles = code
+            | std::views::transform([](const auto& it) { return compile(it.first, it.second); })
+            | std::views::filter([](const auto& it) { return !!it; });
 
-        if (fragment_handle && vertex_handle) {
+        if (!handles.empty()) {
             handle = glCreateProgram();
 
-            glAttachShader(handle, fragment_handle);
-            glAttachShader(handle, vertex_handle);
+            for (const auto it : handles) {
+                glAttachShader(handle, it);
+            }
+
             glLinkProgram(handle);
 
             GLint result = GL_FALSE;
@@ -92,8 +95,9 @@ namespace liqelligence::core::resource
             }
         }
 
-        glDeleteShader(fragment_handle);
-        glDeleteShader(vertex_handle);
+        for (const auto it : handles) {
+            glDeleteShader(it);
+        }
 
         return handle;
     }
