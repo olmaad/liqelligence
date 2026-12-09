@@ -60,7 +60,7 @@ namespace liqelligence::core::component
         }
     }
 
-    void collision_component::apply_collision_force(float dt, physics::collision::force soft, physics::collision::force dense, physics::collision::force hard)
+    void collision_component::apply_collision_force(physics::collision::force soft, physics::collision::force dense, physics::collision::force hard)
     {
         if (!movable) {
             return;

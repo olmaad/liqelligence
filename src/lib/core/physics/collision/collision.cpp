@@ -177,11 +177,11 @@ namespace liqelligence::core::physics::collision
         const auto collisions = calculate_collisions(components, forces);
 
         for (auto& it : collisions) {
-            const auto soft = force{ .direction = it.soft, .coverage = static_cast<float>(it.soft_count) / std::max<size_t>(it.count, 1u) };
-            const auto dense = force{ .direction = it.dense, .coverage = static_cast<float>(it.dense_count) / std::max<size_t>(it.count, 1u) };
-            const auto hard = force{ .direction = it.hard, .coverage = static_cast<float>(it.hard_count) / std::max<size_t>(it.count, 1u) };
+            const auto soft = force{ .direction = it.soft, .coverage = static_cast<float>(it.soft_count) / math::max<size_t>(it.count, 1u) };
+            const auto dense = force{ .direction = it.dense, .coverage = static_cast<float>(it.dense_count) / math::max<size_t>(it.count, 1u) };
+            const auto hard = force{ .direction = it.hard, .coverage = static_cast<float>(it.hard_count) / math::max<size_t>(it.count, 1u) };
 
-            it.component.apply_collision_force(dt, soft, dense, hard);
+            it.component.apply_collision_force(soft, dense, hard);
         }
     }
 }

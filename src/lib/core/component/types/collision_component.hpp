@@ -29,7 +29,7 @@ namespace liqelligence::core::component
 
         void draw_collision() const override;
         void draw_collision_force(size_t id, fvector2d output_pos) const override;
-        void apply_collision_force(float dt, physics::collision::force soft, physics::collision::force dense, physics::collision::force hard) override;
+        void apply_collision_force(physics::collision::force soft, physics::collision::force dense, physics::collision::force hard) override;
 
     private:
         shapes_vector _shapes;
