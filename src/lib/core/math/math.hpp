@@ -41,6 +41,13 @@ namespace liqelligence::core::math
         return glm::abs(value);
     }
 
+    template<typename t_value>
+        requires std::integral<t_value> || std::floating_point<t_value>
+    t_value max(t_value first, t_value second)
+    {
+        return glm::max(first, second);
+    }
+
     template<floating_vector t_vector>
     t_vector max(const t_vector& first, const t_vector& second)
     {

@@ -34,7 +34,7 @@ namespace liqelligence::core::component
 
         const auto pos = get_transform().get_pos();
 
-        drawer.draw(0u, draw::line_unit(pos, pos + force.get() * 0.5f, { 1.f, 1.f, 0.f, 1.f }));
+        drawer.draw(0u, draw::line_unit(pos, pos + force.get() * 0.25f, { 1.f, 1.f, 0.f, 1.f }));
         drawer.draw(0u, draw::line_unit(pos, pos + speed.get() * 0.5f, { 0.f, 0.1f, 1.f, 1.f }));
 
         if (const auto shader = resource::find<resource::shader>("circle_basic")) {

@@ -15,6 +15,13 @@ namespace liqelligence::core::component
     public:
         PROPERTY(bool, movable);
 
+        PROPERTY(float, soft_force_strength);
+        PROPERTY(float, dense_force_strength);
+        PROPERTY(float, hard_force_strength);
+
+        PROPERTY(float, bounce_factor);
+        PROPERTY(float, bounce_time);
+
     public:
         collision_component(shapes_vector shapes);
 

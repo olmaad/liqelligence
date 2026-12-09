@@ -40,6 +40,12 @@ namespace liqelligence::game
                 {
                     core::physics::collision::circle_shape(0.6f * sprite.get_size().x)
                 });
+            collision.movable = true;
+            collision.soft_force_strength = 1.f;
+            collision.dense_force_strength = 5.f;
+            collision.hard_force_strength = 10.f;
+            collision.bounce_factor = 0.4f;
+            collision.bounce_time = 0.2f;
 
             auto& target = entity.get_or_add<target_component>([](core::component::entity* entity) { entity->destroy(); });
             target.target_pos = fvector2d{ 500.f, 0.f };
