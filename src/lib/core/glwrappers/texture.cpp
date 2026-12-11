@@ -48,37 +48,37 @@ namespace liqelligence::core::gl
         return _handle;
     }
 
-    void texture::bind(bind_settings settings) const
+    void texture::bind(texture_bind_settings settings) const
     {
         switch (settings.mode) {
-        case bind_mode::sample: {
+        case texture_bind_mode::sample: {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, _handle);
             break;
         }
-        case bind_mode::bind: {
+        case texture_bind_mode::bind: {
             glBindImageTexture(settings.index, _handle, 0, GL_FALSE, 0, settings.access, _format);
             break;
         }
-        case bind_mode::read: {
+        case texture_bind_mode::read: {
             glBindTexture(GL_TEXTURE_2D, _handle);
             break;
         }
         }
     }
 
-    void texture::unbind(bind_settings settings) const
+    void texture::unbind(texture_bind_settings settings) const
     {
         switch (settings.mode) {
-        case bind_mode::sample: {
+        case texture_bind_mode::sample: {
             glBindTexture(GL_TEXTURE_2D, 0u);
             break;
         }
-        case bind_mode::bind: {
+        case texture_bind_mode::bind: {
             glBindImageTexture(settings.index, 0u, 0, GL_FALSE, 0, settings.access, _format);
             break;
         }
-        case bind_mode::read: {
+        case texture_bind_mode::read: {
             glBindTexture(GL_TEXTURE_2D, 0u);
             break;
         }

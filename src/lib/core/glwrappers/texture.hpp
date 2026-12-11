@@ -5,23 +5,22 @@
 
 namespace liqelligence::core::gl
 {
+    enum class texture_bind_mode : int8_t
+    {
+        sample = 0,
+        bind,
+        read
+    };
+
+    struct texture_bind_settings
+    {
+        texture_bind_mode mode = texture_bind_mode::sample;
+        uint8_t index = 0;
+        GLenum access = 0;
+    };
+
     class texture
     {
-    public:
-        enum class bind_mode : int8_t
-        {
-            sample = 0,
-            bind,
-            read
-        };
-
-        struct bind_settings
-        {
-            bind_mode mode = bind_mode::sample;
-            uint8_t index = 0;
-            GLenum access = 0;
-        };
-
     public:
         texture(uvector2d size, GLenum format, color_vector fill);
         texture(uvector2d size, GLenum format, std::vector<uint8_t>&& data);
@@ -35,8 +34,8 @@ namespace liqelligence::core::gl
         uvector2d get_size() const;
         GLuint get_handle() const;
 
-        void bind(bind_settings settings = {}) const;
-        void unbind(bind_settings settings = {}) const;
+        void bind(texture_bind_settings settings = {}) const;
+        void unbind(texture_bind_settings settings = {}) const;
 
         std::vector<fvector4d> read_pixels() const;
 

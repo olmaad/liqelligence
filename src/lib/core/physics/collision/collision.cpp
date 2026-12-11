@@ -87,13 +87,13 @@ namespace
             return result;
         }
 
-        core::draw::scoped_bind binded_collision_texture(collision_buffer->get_texture(), core::gl::texture::bind_settings{
-            .mode = core::gl::texture::bind_mode::bind,
+        core::draw::scoped_bind binded_collision_texture(collision_buffer->get_texture(), core::gl::texture_bind_settings{
+            .mode = core::gl::texture_bind_mode::bind,
             .index = 1u,
             .access = GL_READ_ONLY });
 
-        core::draw::scoped_bind binded_collision_force_texture(result.texture, core::gl::texture::bind_settings{
-            .mode = core::gl::texture::bind_mode::bind,
+        core::draw::scoped_bind binded_collision_force_texture(result.texture, core::gl::texture_bind_settings{
+            .mode = core::gl::texture_bind_mode::bind,
             .index = 2u,
             .access = GL_WRITE_ONLY });
 
